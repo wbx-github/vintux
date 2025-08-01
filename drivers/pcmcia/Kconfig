@@ -159,6 +159,13 @@ config PCMCIA_ALCHEMY_DEVBOARD
 
 	  This driver is also available as a module called db1xxx_ss.ko
 
+config PCMCIA_HD6446X_PCC
+	tristate "Hitachi HD6446x PCMCIA socket support"
+	depends on PCMCIA && HD6446X_SERIES
+	help
+	  Say Y here to include support for the PC Card Controller part of
+	  the Hitachi HD6446x series of Intelligent Peripheral Controllers.
+
 config PCMCIA_XXS1500
 	tristate "MyCable XXS1500 PCMCIA socket support"
 	depends on PCMCIA && MIPS_XXS1500

@@ -18,19 +18,23 @@
 #include <mach/hp6xx.h>
 #include <cpu/dac.h>
 
+#include <pcmcia/hd6446x_pcc.h>
+
 #define	SCPCR	0xa4000116
 #define	SCPDR	0xa4000136
+
+#define CF_MEM_ATTR (0x15000000 - 0)
 
 /* CF Slot */
 static struct resource cf_ide_resources[] = {
 	[0] = {
-		.start = 0x15000000 + 0x1f0,
-		.end   = 0x15000000 + 0x1f0 + 0x08 - 0x01,
+		.start = CF_MEM_ATTR + 0x1f0,
+		.end   = CF_MEM_ATTR + 0x1f0 + 0x08 - 0x01,
 		.flags = IORESOURCE_MEM,
 	},
 	[1] = {
-		.start = 0x15000000 + 0x1fe,
-		.end   = 0x15000000 + 0x1fe + 0x01,
+		.start = CF_MEM_ATTR + 0x1fe,
+		.end   = CF_MEM_ATTR + 0x1fe + 0x01,
 		.flags = IORESOURCE_MEM,
 	},
 	[2] = {
@@ -49,6 +53,36 @@ static struct platform_device cf_ide_device = {
 static struct platform_device jornadakbd_device = {
 	.name		= "jornada680_kbd",
 	.id		= -1,
+};
+
+static struct resource hd6446x_pcc_resources[] = {
+	[0] = {
+		.start = HD64461_PCC0ISR,
+		.end   = HD64461_PCC0ISR + 0x10,
+		.flags = IORESOURCE_MEM,
+	},
+	[1] = {
+		.start = HD64461_PCC0_BASE,
+		.end   = HD64461_PCC0_BASE + 0x4000000,
+		.flags = IORESOURCE_MEM,
+	},
+	[2] = {
+		.start = HD64461_IRQ_PCC0,
+		.flags = IORESOURCE_IRQ,
+	},
+};
+
+static struct hd6446x_pcc_plat_data hd6446x_pcc_platform_data = {
+	.slot_id = 1,
+	.io_support = true,
+};
+
+static struct platform_device hp6446x_pcc_device = {
+	.name			= "hd6446x_pcc",
+	.id			= -1,
+	.num_resources		= ARRAY_SIZE(hd6446x_pcc_resources),
+	.resource		= hd6446x_pcc_resources,
+	.dev.platform_data	= &hd6446x_pcc_platform_data,
 };
 
 static void dac_audio_start(struct dac_audio_pdata *pdata)
@@ -108,6 +142,7 @@ static struct platform_device *hp6xx_devices[] __initdata = {
 	&cf_ide_device,
 	&jornadakbd_device,
 	&dac_audio_device,
+	&hp6446x_pcc_device,
 };
 
 static void __init hp6xx_init_irq(void)
@@ -125,6 +160,8 @@ static void __init hp6xx_setup(char **cmdline_p)
 {
 	u8 v8;
 	u16 v;
+
+	__set_io_port_base(0);
 
 	v = inw(HD64461_STBCR);
 	v |=	HD64461_STBCR_SURTST | HD64461_STBCR_SIRST	|

@@ -4,7 +4,9 @@
  *	Hitachi HD64461 companion chip support
  */
 
+#include <linux/clkdev.h>
 #include <linux/sched.h>
+#include <linux/sh_clk.h>
 #include <linux/module.h>
 #include <linux/kernel.h>
 #include <linux/param.h>
@@ -45,7 +47,7 @@ static void hd64461_mask_and_ack_irq(struct irq_data *data)
 	hd64461_mask_irq(data);
 
 #ifdef CONFIG_HD64461_ENABLER
-	if (data->irq == HD64461_IRQBASE + 13)
+	if (data->irq == HD64461_IRQ_PCC1)
 		__raw_writeb(0x00, HD64461_PCC1CSCR);
 #endif
 }
@@ -71,6 +73,49 @@ static void hd64461_irq_demux(struct irq_desc *desc)
 		generic_handle_irq(ext_irq);
 	}
 }
+
+static int hd64461_clk_enable(struct clk *clk)
+{
+	u16 reg = __raw_readw(HD64461_STBCR);
+
+	printk("clk enable: %d\n", clk->enable_bit);
+
+	__raw_writew(reg & ~(1 << clk->enable_bit), HD64461_STBCR);
+
+	return 0;
+}
+
+static void hd64461_clk_disable(struct clk *clk)
+{
+	u16 reg = __raw_readw(HD64461_STBCR);
+
+	printk("clk disable: %d\n", clk->enable_bit);
+
+	__raw_writew(reg | (1 << clk->enable_bit), HD64461_STBCR);
+}
+
+static struct sh_clk_ops hd64461_clk_ops = {
+	.enable = hd64461_clk_enable,
+	.disable = hd64461_clk_disable,
+};
+
+static struct clk hd64461_clk[] = {
+	{
+		.enable_bit = 5,
+		.ops = &hd64461_clk_ops,
+		.flags = CLK_ENABLE_ON_INIT,
+	},
+	{
+		.enable_bit = 6,
+		.ops = &hd64461_clk_ops,
+		.flags = CLK_ENABLE_ON_INIT,
+	},
+};
+
+static struct clk_lookup hd64461_clk_lookup[] = {
+	CLKDEV_CON_ID("pcc1", &hd64461_clk[0]),
+	CLKDEV_CON_ID("pcc0", &hd64461_clk[1]),
+};
 
 static int __init setup_hd64461(void)
 {
@@ -105,6 +150,11 @@ static int __init setup_hd64461(void)
 	__raw_writeb(0x4c, HD64461_PCC1CSCIER);
 	__raw_writeb(0x00, HD64461_PCC1CSCR);
 #endif
+
+	clk_register(&hd64461_clk[1]);
+	clkdev_add_table(hd64461_clk_lookup, ARRAY_SIZE(hd64461_clk_lookup));
+
+	printk("done with clk setup\n");
 
 	return 0;
 }
