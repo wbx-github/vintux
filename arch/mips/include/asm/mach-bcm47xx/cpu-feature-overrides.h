@@ -22,6 +22,7 @@
 #define cpu_has_mcheck			1
 #define cpu_has_ejtag			1
 #define cpu_has_llsc			1
+#define cpu_use_kmap_coherent   	0
 
 /* cpu_has_mips16 */
 #define cpu_has_mdmx			0

@@ -576,7 +576,7 @@ static inline void local_r4k_flush_cache_page(void *args)
 		map_coherent = (cpu_has_dc_aliases &&
 				folio_mapped(folio) &&
 				!folio_test_dcache_dirty(folio));
-		if (map_coherent)
+		if (map_coherent && cpu_use_kmap_coherent)
 			vaddr = kmap_coherent(page, addr);
 		else
 			vaddr = kmap_atomic(page);
@@ -598,7 +598,7 @@ static inline void local_r4k_flush_cache_page(void *args)
 	}
 
 	if (vaddr) {
-		if (map_coherent)
+		if (map_coherent && cpu_use_kmap_coherent)
 			kunmap_coherent();
 		else
 			kunmap_atomic(vaddr);
