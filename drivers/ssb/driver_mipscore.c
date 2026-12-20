@@ -325,6 +325,11 @@ void ssb_mipscore_init(struct ssb_mipscore *mcore)
 		if (dev->irq > 5)
 			continue;
 		switch (dev->id.coreid) {
+		case SSB_DEV_USB11_HOSTDEV:	/* the USB core of the BCM4710 */
+			/* as in the 2.4 Broadcom code: share IRQ 0 with EXTIF/UART */
+			if (bus->chip_id == 0x4710)
+				set_irq(dev, 0);
+			break;
 		case SSB_DEV_USB11_HOST:
 			/* shouldn't need a separate irq line for non-4710, most of them have a proper
 			 * external usb controller on the pci */

@@ -72,7 +72,8 @@ int ssb_extif_serial_init(struct ssb_extif *extif, struct ssb_serial_port *ports
 
 				nr_ports++;
 				ports[i].regs = uart_regs;
-				ports[i].irq = 2;
+				/* line of the EXTIF core (IRQ 0), +2 in bcm47xx serial */
+				ports[i].irq = ssb_mips_irq(extif->dev);
 				ports[i].baud_base = 13500000;
 				ports[i].reg_shift = 0;
 			}
