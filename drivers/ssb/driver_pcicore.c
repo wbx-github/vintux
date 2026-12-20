@@ -397,7 +397,7 @@ static void ssb_pcicore_init_hostmode(struct ssb_pcicore *pc)
 	/* Give some time to the PCI controller to configure itself with the new
 	 * values. Not waiting at this point causes crashes of the machine.
 	 */
-	mdelay(10);
+	mdelay(300);
 	register_pci_controller(&ssb_pcicore_controller);
 }
 
