@@ -70,7 +70,7 @@ bcm47xx_buttons_asus_wl330ge[] __initconst = {
 
 static const struct gpio_keys_button
 bcm47xx_buttons_asus_wl500g[] __initconst = {
-	BCM47XX_GPIO_KEY(6, KEY_RESTART),
+	BCM47XX_GPIO_KEY_H(6, KEY_RESTART),	/* high when pressed */
 };
 
 static const struct gpio_keys_button
