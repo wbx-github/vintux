@@ -428,7 +428,12 @@ static int ssb_gpio_extif_init(struct ssb_bus *bus)
 #if IS_ENABLED(CONFIG_SSB_EMBEDDED)
 	chip->to_irq		= ssb_gpio_to_irq;
 #endif
-	chip->ngpio		= 5;
+	/*
+	 * The EXTIF has 8 GPIO pins. SSB_EXTIF_NR_GPIOOUT (5) is the number
+	 * of output register sets, not of pins. The reset button of the
+	 * Asus WL500g and the Linksys WRT54G v1.0 is on GPIO 6.
+	 */
+	chip->ngpio		= 8;
 	/* There is just one SoC in one device and its GPIO addresses should be
 	 * deterministic to address them more easily. The other buses could get
 	 * a random base number.
