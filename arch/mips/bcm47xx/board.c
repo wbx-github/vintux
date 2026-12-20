@@ -231,6 +231,13 @@ struct bcm47xx_board_type bcm47xx_board_unknown[] __initconst = {
 	{BCM47XX_BOARD_UNKNOWN, "Unknown Board"},
 };
 
+/* boardtype, boardnum */
+static const
+struct bcm47xx_board_type_list2 bcm47xx_board_list_board_type_num[] __initconst = {
+	{{BCM47XX_BOARD_ASUS_WL500G, "Asus WL500G"}, "bcm94710dev", "asusX"},
+	{ {0}, NULL},
+};
+
 static struct bcm47xx_board_store bcm47xx_board = {BCM47XX_BOARD_NO, "Unknown Board"};
 
 static __init const struct bcm47xx_board_type *bcm47xx_board_get_nvram(void)
@@ -260,6 +267,19 @@ static __init const struct bcm47xx_board_type *bcm47xx_board_get_nvram(void)
 	    bcm47xx_nvram_getenv("boardnum", buf2, sizeof(buf2)) >= 0) {
 		for (e2 = bcm47xx_board_list_hw_version_num; e2->value1; e2++) {
 			if (!strstarts(buf1, e2->value1) &&
+			    !strcmp(buf2, e2->value2))
+				return &e2->board;
+		}
+	}
+
+	/*
+	 * The Asus WL500g (BCM4710, PMON) has no hardware_version, only
+	 * boardtype=bcm94710dev and boardnum=asusX in its NVRAM.
+	 */
+	if (bcm47xx_nvram_getenv("boardtype", buf1, sizeof(buf1)) >= 0 &&
+	    bcm47xx_nvram_getenv("boardnum", buf2, sizeof(buf2)) >= 0) {
+		for (e2 = bcm47xx_board_list_board_type_num; e2->value1; e2++) {
+			if (!strcmp(buf1, e2->value1) &&
 			    !strcmp(buf2, e2->value2))
 				return &e2->board;
 		}
