@@ -432,6 +432,10 @@
 #else
 		.set	push
 		.set	arch=r4000
+#ifdef CONFIG_BCM47XX
+		nop
+		nop
+#endif
 		eret
 		.set	pop
 #endif
