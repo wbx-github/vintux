@@ -2234,6 +2234,16 @@ static void b44_adjust_link(struct net_device *dev)
 			val &= ~TX_CTRL_DUPLEX;
 		bw32(bp, B44_TX_CTRL, val);
 		phy_print_status(phydev);
+
+		/*
+		 * With an external PHY the CAM (MAC address filter) only
+		 * works while the PHY delivers the MII clocks. In
+		 * b44_open() it is written before phy_start(), the writes
+		 * time out ("register 428") and unicast frames to this
+		 * interface are dropped. Write it again on link up.
+		 */
+		if (phydev->link && (bp->flags & B44_FLAG_EXTERNAL_PHY))
+			b44_set_rx_mode(dev);
 	}
 }
 
