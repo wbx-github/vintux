@@ -524,6 +524,14 @@ static void bcm47xx_fill_sprom_ethernet(struct ssb_sprom *sprom,
 	nvram_read_u8(prefix, NULL, "et1phyaddr", &sprom->et1phyaddr, 0,
 		      fallback);
 
+	/*
+	 * The Asus WL500g (PMON) has the same et0macaddr and et1macaddr.
+	 * Give et1 (WAN) the next address, so LAN and WAN differ.
+	 */
+	if (bcm47xx_is_valid_mac(sprom->et0mac) &&
+	    ether_addr_equal(sprom->et0mac, sprom->et1mac))
+		bcm47xx_increase_mac_addr(sprom->et1mac, 1);
+
 	nvram_read_macaddr(prefix, "et2macaddr", sprom->et2mac, fb);
 	nvram_read_u8(prefix, NULL, "et2mdcport", &sprom->et2mdcport, 0, fb);
 	nvram_read_u8(prefix, NULL, "et2phyaddr", &sprom->et2phyaddr, 0, fb);
