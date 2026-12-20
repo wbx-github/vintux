@@ -2308,6 +2308,7 @@ static int b44_register_phy_one(struct b44 *bp)
 	struct phy_device *phydev;
 	char bus_id[MII_BUS_ID_SIZE + 3];
 	struct ssb_sprom *sprom = &sdev->bus->sprom;
+	struct phy_device *fixed_phydev = NULL;
 	int err;
 
 	mii_bus = mdiobus_alloc();
@@ -2351,12 +2352,21 @@ static int b44_register_phy_one(struct b44 *bp)
                phydev = fixed_phy_register(&fstatus, NULL);
 	       if (IS_ERR(phydev)) {
 			pr_info("failed to register fixed PHY device\n");
+	       } else {
+			fixed_phydev = phydev;
 	       }
        }
 #endif
 
-	if (!mdiobus_is_registered_device(bp->mii_bus, bp->phy_addr) &&
-	    (sprom->boardflags_lo & (B44_BOARDFLAG_ROBO | B44_BOARDFLAG_ADM))) {
+	/*
+	 * Use the fixed PHY whenever no PHY answers at phy_addr, not only
+	 * when boardflags say there is a switch. Old CFE/NVRAM (e.g. the
+	 * original Asus WL500g) may not set the ROBO/ADM flags, and then
+	 * phy_connect() fails and the interface never appears.
+	 * Connect to the fixed PHY registered for this interface: with two
+	 * MACs, "fixed-0:00" is already attached to the first one.
+	 */
+	if (!mdiobus_is_registered_device(bp->mii_bus, bp->phy_addr)) {
 
 		if (sprom->boardflags_lo & B44_BOARDFLAG_ADM)
 			b44_register_adm_switch(bp);
@@ -2366,8 +2376,12 @@ static int b44_register_phy_one(struct b44 *bp)
 			 bp->phy_addr);
 
 		bp->phy_addr = 0;
-		snprintf(bus_id, sizeof(bus_id), PHY_ID_FMT, "fixed-0",
-			 bp->phy_addr);
+		if (fixed_phydev)
+			strscpy(bus_id, phydev_name(fixed_phydev),
+				sizeof(bus_id));
+		else
+			snprintf(bus_id, sizeof(bus_id), PHY_ID_FMT,
+				 "fixed-0", bp->phy_addr);
 	} else {
 		snprintf(bus_id, sizeof(bus_id), PHY_ID_FMT, mii_bus->id,
 			 bp->phy_addr);
