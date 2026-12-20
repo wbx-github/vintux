@@ -31,6 +31,9 @@
 #include <linux/ssb/ssb.h>
 #include <linux/slab.h>
 #include <linux/phy.h>
+#include <linux/phy_fixed.h>
+#include <linux/platform_device.h>
+#include <linux/platform_data/adm6996-gpio.h>
 
 #include <linux/uaccess.h>
 #include <asm/io.h>
@@ -100,7 +103,6 @@ MODULE_LICENSE("GPL");
 static int b44_debug = -1;	/* -1 == use B44_DEF_MSG_ENABLE as value */
 module_param(b44_debug, int, 0);
 MODULE_PARM_DESC(b44_debug, "B44 bitmapped debugging message enable value");
-
 
 #ifdef CONFIG_B44_PCI
 static const struct pci_device_id b44_pci_tbl[] = {
@@ -1454,8 +1456,13 @@ static int b44_open(struct net_device *dev)
 
 	b44_enable_ints(bp);
 
-	if (bp->flags & B44_FLAG_EXTERNAL_PHY)
-		phy_start(dev->phydev);
+	if (bp->flags & B44_FLAG_EXTERNAL_PHY) {
+		if (dev->phydev) {
+    			phy_start(dev->phydev);
+		} else {
+			netif_carrier_on(dev);
+		}
+	}
 
 	netif_start_queue(dev);
 out:
@@ -2230,6 +2237,69 @@ static void b44_adjust_link(struct net_device *dev)
 	}
 }
 
+#ifdef CONFIG_BCM47XX
+static int b44_register_adm_switch(struct b44 *bp)
+{
+	int gpio;
+	struct platform_device *pdev;
+	struct adm6996_gpio_platform_data adm_data = {0};
+	struct platform_device_info info = {0};
+
+	adm_data.model = ADM6996L;
+	gpio = bcm47xx_nvram_gpio_pin("adm_eecs");
+	if (gpio >= 0)
+		adm_data.eecs = gpio;
+	else
+		adm_data.eecs = 2;
+
+	gpio = bcm47xx_nvram_gpio_pin("adm_eesk");
+	if (gpio >= 0)
+		adm_data.eesk = gpio;
+	else
+		adm_data.eesk = 3;
+
+	gpio = bcm47xx_nvram_gpio_pin("adm_eedi");
+	if (gpio >= 0)
+		adm_data.eedi = gpio;
+	else
+		adm_data.eedi = 4;
+
+	/*
+	 * We ignore the "adm_rc" GPIO here. The driver does not use it,
+	 * and it conflicts with the Reset button GPIO on the Linksys WRT54GSv1.
+	 */
+
+	info.parent = bp->sdev->dev;
+	info.name = "adm6996_gpio";
+	info.id = -1;
+	info.data = &adm_data;
+	info.size_data = sizeof(adm_data);
+
+	if (!bp->adm_switch) {
+		pdev = platform_device_register_full(&info);
+		if (IS_ERR(pdev))
+			return PTR_ERR(pdev);
+
+		bp->adm_switch = pdev;
+	}
+	return 0;
+}
+static void b44_unregister_adm_switch(struct b44 *bp)
+{
+	if (bp->adm_switch)
+		platform_device_unregister(bp->adm_switch);
+}
+#else
+static int b44_register_adm_switch(struct b44 *bp)
+{
+	return 0;
+}
+static void b44_unregister_adm_switch(struct b44 *bp)
+{
+
+}
+#endif /* CONFIG_BCM47XX */
+
 static int b44_register_phy_one(struct b44 *bp)
 {
 	__ETHTOOL_DECLARE_LINK_MODE_MASK(mask) = { 0, };
@@ -2263,8 +2333,33 @@ static int b44_register_phy_one(struct b44 *bp)
 		goto err_out_mdiobus;
 	}
 
+#if IS_ENABLED(CONFIG_FIXED_PHY)
+       /*
+        * Boards like WRT54GS have no external PHY. Create a fixed PHY
+        * at address 0 so the fallback to "fixed-0:00" succeeds.
+        * This runs after mdiobus_register(), before PHY probe.
+        */
+       {
+	       struct phy_device *phydev;
+               struct fixed_phy_status fstatus = {
+                       .link   = 1,
+                       .speed  = SPEED_100,
+                       .duplex = DUPLEX_FULL,
+                       .pause  = 1,
+               };
+               /* Register a global fixed PHY instance at bus 0 addr 0 */
+               phydev = fixed_phy_register(&fstatus, NULL);
+	       if (IS_ERR(phydev)) {
+			pr_info("failed to register fixed PHY device\n");
+	       }
+       }
+#endif
+
 	if (!mdiobus_is_registered_device(bp->mii_bus, bp->phy_addr) &&
 	    (sprom->boardflags_lo & (B44_BOARDFLAG_ROBO | B44_BOARDFLAG_ADM))) {
+
+		if (sprom->boardflags_lo & B44_BOARDFLAG_ADM)
+			b44_register_adm_switch(bp);
 
 		dev_info(sdev->dev,
 			 "could not find PHY at %i, use fixed one\n",
@@ -2276,6 +2371,12 @@ static int b44_register_phy_one(struct b44 *bp)
 	} else {
 		snprintf(bus_id, sizeof(bus_id), PHY_ID_FMT, mii_bus->id,
 			 bp->phy_addr);
+	}
+
+	if (sprom->boardflags_lo & (B44_BOARDFLAG_ROBO | B44_BOARDFLAG_ADM)) {
+	    /* Skip PHY completely */
+	    pr_info("skip phy completely\n");
+	    goto skip_phy;
 	}
 
 	phydev = phy_connect(bp->dev, bus_id, &b44_adjust_link,
@@ -2310,6 +2411,10 @@ err_out_mdiobus:
 
 err_out:
 	return err;
+
+skip_phy:
+	netif_carrier_on(bp->dev);
+	return 0;
 }
 
 static void b44_unregister_phy_one(struct b44 *bp)
@@ -2460,6 +2565,7 @@ static void b44_remove_one(struct ssb_device *sdev)
 	unregister_netdev(dev);
 	if (bp->flags & B44_FLAG_EXTERNAL_PHY)
 		b44_unregister_phy_one(bp);
+	b44_unregister_adm_switch(bp);
 	ssb_device_disable(sdev, 0);
 	ssb_bus_may_powerdown(sdev->bus);
 	netif_napi_del(&bp->napi);
