@@ -165,6 +165,13 @@ static int ssb_extpci_write_config(struct ssb_pcicore *pc,
 	WARN_ON(!pc->hostmode);
 	if (unlikely(len != 1 && len != 2 && len != 4))
 		goto out;
+	/*
+	 * In CardBus mode only dev 1 resources can be configured. Writing
+	 * bridge BARs overwrites dev 1 config and causes data bus errors.
+	 */
+	if (pc->cardbusmode && dev != 1 &&
+	    off >= PCI_BASE_ADDRESS_0 && off <= PCI_BASE_ADDRESS_5)
+		goto out;
 	addr = get_cfgspace_addr(pc, bus, dev, func, off);
 	if (unlikely(!addr))
 		goto out;
