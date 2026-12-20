@@ -267,6 +267,45 @@ static int bcm47xxpart_parse(struct mtd_info *master,
 
 		/* Standard NVRAM */
 		if (buf[0] == NVRAM_HEADER) {
+			/*
+			 * Insert a 128 KiB partition immediately before nvram.
+			 * Align the pre-nvram size down to an erase block.
+			 */
+			{
+				const u32 desired_pre_nvram = 128 * 1024; /* 128 KiB */
+				u32 pre_nvram_size;
+
+				/* ensure blocksize is non-zero */
+				if (blocksize == 0) {
+					pr_warn("bcm47xxpart: blocksize is 0, skipping pre-nvram insertion\n");
+					goto add_nvram_only;
+				}
+
+				/* align down to blocksize */
+				pre_nvram_size = (desired_pre_nvram / blocksize) * blocksize;
+
+				/* only insert if there is room and alignment produced a non-zero size */
+				if (pre_nvram_size > 0 &&
+				    master->size >= (off_t)(blocksize + pre_nvram_size)) {
+					off_t pre_nvram_off = master->size - blocksize - pre_nvram_size;
+
+					/* shorten previous partition if any to avoid overlap */
+					if (curr_part > 0) {
+						/* parts[curr_part - 1] is the last added partition */
+						if (parts[curr_part - 1].size > pre_nvram_size)
+							parts[curr_part - 1].size -= pre_nvram_size;
+						else
+							parts[curr_part - 1].size = 0;
+					}
+
+					/* add the new "fwcf" partition */
+					bcm47xxpart_add_part(&parts[curr_part++], "fwcf",
+							     pre_nvram_off, pre_nvram_size);
+				}
+			}
+
+add_nvram_only:
+			/* Now add the nvram partition at the last block (existing behavior). */
 			bcm47xxpart_add_part(&parts[curr_part++], "nvram",
 					     master->size - blocksize, 0);
 			break;
