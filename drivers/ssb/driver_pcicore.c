@@ -67,6 +67,10 @@ static DEFINE_SPINLOCK(cfgspace_lock);
 /* Core to access the external PCI config space. Can only have one. */
 static struct ssb_pcicore *extpci_core;
 
+#ifdef CONFIG_SSB_PCIHOST
+bool ssb_pci_read_retry;
+#endif
+
 
 static u32 get_cfgspace_addr(struct ssb_pcicore *pc,
 			     unsigned int bus, unsigned int dev,
@@ -567,8 +571,14 @@ void ssb_pcicore_init(struct ssb_pcicore *pc)
 
 #ifdef CONFIG_SSB_PCICORE_HOSTMODE
 	pc->hostmode = pcicore_is_in_hostmode(pc);
-	if (pc->hostmode)
+	if (pc->hostmode) {
+#ifdef CONFIG_SSB_PCIHOST
+		/* see ssb_private.h */
+		if (dev->bus->chip_id == 0x4710)
+			ssb_pci_read_retry = true;
+#endif
 		ssb_pcicore_init_hostmode(pc);
+	}
 #endif /* CONFIG_SSB_PCICORE_HOSTMODE */
 	if (!pc->hostmode)
 		ssb_pcicore_init_clientmode(pc);

@@ -17,6 +17,8 @@
 
 #include "ssb_private.h"
 
+#include <linux/unaligned.h>
+
 #include <linux/ssb/ssb.h>
 #include <linux/ssb/ssb_regs.h>
 #include <linux/slab.h>
@@ -273,7 +275,7 @@ static int sprom_do_read(struct ssb_bus *bus, u16 *sprom)
 	int i;
 
 	for (i = 0; i < bus->sprom_size; i++)
-		sprom[i] = ioread16(bus->mmio + bus->sprom_offset + (i * 2));
+		sprom[i] = ssb_pci_ioread16(bus->mmio + bus->sprom_offset + (i * 2));
 
 	return 0;
 }
@@ -968,7 +970,7 @@ static u8 ssb_pci_read8(struct ssb_device *dev, u16 offset)
 		if (unlikely(ssb_pci_switch_core(bus, dev)))
 			return 0xFF;
 	}
-	return ioread8(bus->mmio + offset);
+	return ssb_pci_ioread8(bus->mmio + offset);
 }
 
 static u16 ssb_pci_read16(struct ssb_device *dev, u16 offset)
@@ -981,7 +983,7 @@ static u16 ssb_pci_read16(struct ssb_device *dev, u16 offset)
 		if (unlikely(ssb_pci_switch_core(bus, dev)))
 			return 0xFFFF;
 	}
-	return ioread16(bus->mmio + offset);
+	return ssb_pci_ioread16(bus->mmio + offset);
 }
 
 static u32 ssb_pci_read32(struct ssb_device *dev, u16 offset)
@@ -994,7 +996,7 @@ static u32 ssb_pci_read32(struct ssb_device *dev, u16 offset)
 		if (unlikely(ssb_pci_switch_core(bus, dev)))
 			return 0xFFFFFFFF;
 	}
-	return ioread32(bus->mmio + offset);
+	return ssb_pci_ioread32(bus->mmio + offset);
 }
 
 #ifdef CONFIG_SSB_BLOCKIO
@@ -1010,6 +1012,32 @@ static void ssb_pci_block_read(struct ssb_device *dev, void *buffer,
 		if (unlikely(ssb_pci_switch_core(bus, dev)))
 			goto error;
 	}
+#if defined(CONFIG_SSB_PCICORE_HOSTMODE)
+	if (ssb_pci_read_retry) {
+		/* BCM4710, see ssb_private.h. A failed read was not seen by
+		 * the card, so the FIFO did not advance. */
+		size_t i;
+
+		switch (reg_width) {
+		case sizeof(u8):
+			for (i = 0; i < count; i++)
+				((u8 *)buffer)[i] = ssb_pci_ioread8(addr);
+			return;
+		case sizeof(u16):
+			WARN_ON(count & 1);
+			for (i = 0; i < count >> 1; i++)
+				put_unaligned(ssb_pci_ioread16(addr),
+					      (u16 *)buffer + i);
+			return;
+		case sizeof(u32):
+			WARN_ON(count & 3);
+			for (i = 0; i < count >> 2; i++)
+				put_unaligned(ssb_pci_ioread32(addr),
+					      (u32 *)buffer + i);
+			return;
+		}
+	}
+#endif
 	switch (reg_width) {
 	case sizeof(u8):
 		ioread8_rep(addr, buffer, count);

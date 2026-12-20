@@ -263,4 +263,51 @@ static inline int ssb_gpio_unregister(struct ssb_bus *bus)
 }
 #endif /* CONFIG_SSB_DRIVER_GPIO */
 
+/*
+ * BCM4710 in PCI host mode: every second memory read from a PCI device
+ * ends in a master abort and a data bus error, the next read works.
+ * Retry such reads, get_dbe() turns the bus error into an error code.
+ */
+#if defined(CONFIG_SSB_PCICORE_HOSTMODE) && defined(CONFIG_SSB_PCIHOST)
+#include <asm/paccess.h>
+
+extern bool ssb_pci_read_retry;
+
+#define SSB_PCI_RETRY_READ(type, addr)					\
+({									\
+	type __v = 0;							\
+	int __i;							\
+									\
+	for (__i = 0; __i < 3; __i++)					\
+		if (!get_dbe(__v, (type __force *)(addr)))		\
+			break;						\
+	if (__i == 3)							\
+		__v = (type)~0;						\
+	rmb();								\
+	__v;								\
+})
+
+static inline u8 ssb_pci_ioread8(void __iomem *addr)
+{
+	return ssb_pci_read_retry ? SSB_PCI_RETRY_READ(u8, addr) :
+				    ioread8(addr);
+}
+
+static inline u16 ssb_pci_ioread16(void __iomem *addr)
+{
+	return ssb_pci_read_retry ? SSB_PCI_RETRY_READ(u16, addr) :
+				    ioread16(addr);
+}
+
+static inline u32 ssb_pci_ioread32(void __iomem *addr)
+{
+	return ssb_pci_read_retry ? SSB_PCI_RETRY_READ(u32, addr) :
+				    ioread32(addr);
+}
+#else
+#define ssb_pci_ioread8(addr)	ioread8(addr)
+#define ssb_pci_ioread16(addr)	ioread16(addr)
+#define ssb_pci_ioread32(addr)	ioread32(addr)
+#endif
+
 #endif /* LINUX_SSB_PRIVATE_H_ */

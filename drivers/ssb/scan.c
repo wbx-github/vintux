@@ -167,7 +167,7 @@ static u32 scan_read32(struct ssb_bus *bus, u8 current_coreidx,
 		offset += current_coreidx * SSB_CORE_SIZE;
 		break;
 	case SSB_BUSTYPE_PCI:
-		break;
+		return ssb_pci_ioread32(bus->mmio + offset);
 	case SSB_BUSTYPE_PCMCIA:
 		if (offset >= 0x800) {
 			ssb_pcmcia_switch_segment(bus, 1);
