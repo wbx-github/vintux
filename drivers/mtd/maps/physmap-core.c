@@ -409,7 +409,7 @@ static const char * const rom_probe_types[] = {
 };
 
 static const char * const part_probe_types[] = {
-	"cmdlinepart", "RedBoot", "afs", NULL
+	"cmdlinepart", "zLoader", "RedBoot", "afs", NULL
 };
 
 static int physmap_flash_pdata_init(struct platform_device *dev)

@@ -1,4 +1,10 @@
 # SPDX-License-Identifier: GPL-2.0-only
+config MTD_ZLOADER_PARTS
+	depends on SOC_AR5312
+	tristate "zLoader partitioning support"
+	help
+	  zLoader partitioning support for CA8-based devices.
+
 config MTD_BCM47XX_PARTS
 	tristate "BCM47XX partitioning parser"
 	depends on BCM47XX || ARCH_BCM_5301X
