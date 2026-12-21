@@ -37,6 +37,8 @@ static int ath79_reset_update(struct reset_controller_dev *rcdev,
 	else
 		val &= ~BIT(id);
 	writel(val, ath79_reset->base);
+	/* Flush cache */
+	readl(ath79_reset->base);
 	spin_unlock_irqrestore(&ath79_reset->lock, flags);
 
 	return 0;
