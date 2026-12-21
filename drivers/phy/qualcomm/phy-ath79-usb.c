@@ -17,6 +17,8 @@ struct ath79_usb_phy {
 	 * to make the code a bit easier to understand.
 	 */
 	struct reset_control *no_suspend_override;
+	/* QCA953x/955x/956x: analog part of the PHY has its own reset */
+	struct reset_control *analog_reset;
 };
 
 static int ath79_usb_phy_power_on(struct phy *phy)
@@ -30,7 +32,16 @@ static int ath79_usb_phy_power_on(struct phy *phy)
 			return err;
 	}
 
+	if (priv->analog_reset) {
+		err = reset_control_deassert(priv->analog_reset);
+		if (err)
+			goto err_override;
+	}
+
 	err = reset_control_deassert(priv->reset);
+	if (err && priv->analog_reset)
+		reset_control_assert(priv->analog_reset);
+err_override:
 	if (err && priv->no_suspend_override)
 		reset_control_deassert(priv->no_suspend_override);
 
@@ -45,6 +56,9 @@ static int ath79_usb_phy_power_off(struct phy *phy)
 	err = reset_control_assert(priv->reset);
 	if (err)
 		return err;
+
+	if (priv->analog_reset)
+		reset_control_assert(priv->analog_reset);
 
 	if (priv->no_suspend_override) {
 		err = reset_control_deassert(priv->no_suspend_override);
@@ -79,6 +93,11 @@ static int ath79_usb_phy_probe(struct platform_device *pdev)
 	if (IS_ERR(priv->no_suspend_override))
 		return PTR_ERR(priv->no_suspend_override);
 
+	priv->analog_reset = devm_reset_control_get_optional(
+		&pdev->dev, "usb-phy-analog");
+	if (IS_ERR(priv->analog_reset))
+		return PTR_ERR(priv->analog_reset);
+
 	phy = devm_phy_create(&pdev->dev, NULL, &ath79_usb_phy_ops);
 	if (IS_ERR(phy))
 		return PTR_ERR(phy);
@@ -91,6 +110,7 @@ static int ath79_usb_phy_probe(struct platform_device *pdev)
 
 static const struct of_device_id ath79_usb_phy_of_match[] = {
 	{ .compatible = "qca,ar7100-usb-phy" },
+	{ .compatible = "qca,ar7200-usb-phy" },
 	{}
 };
 MODULE_DEVICE_TABLE(of, ath79_usb_phy_of_match);
