@@ -26,6 +26,10 @@
 #include <linux/dmi.h>
 #include <net/ieee80211_radiotap.h>
 
+#ifdef CONFIG_ATH79
+#include <asm/mach-ath79/ath79.h>
+#endif
+
 #include "ath9k.h"
 
 struct ath9k_eeprom_ctx {
@@ -619,6 +623,13 @@ static int ath9k_nvmem_request_eeprom(struct ath_softc *sc)
 	return 0;
 }
 
+#ifdef CONFIG_ATH79
+static int ath9k_ath79_get_soc_revision(void)
+{
+	return ath79_soc_rev;
+}
+#endif
+
 static int ath9k_of_init(struct ath_softc *sc)
 {
 	struct device_node *np = sc->dev->of_node;
@@ -632,6 +643,17 @@ static int ath9k_of_init(struct ath_softc *sc)
 		return 0;
 
 	ath_dbg(common, CONFIG, "parsing configuration from OF node\n");
+
+#ifdef CONFIG_ATH79
+	if (ah->hw_version.devid == AR9300_DEVID_AR953X) {
+		/*
+		 * QCA953x only supports a 25 MHz reference clock, and the
+		 * MAC revision (initvals!) has to come from the SoC.
+		 */
+		ah->is_clk_25mhz = true;
+		ah->get_mac_revision = ath9k_ath79_get_soc_revision;
+	}
+#endif
 
 	if (of_property_read_bool(np, "qca,no-eeprom")) {
 		/* ath9k-eeprom-<bus>-<id>.bin */
