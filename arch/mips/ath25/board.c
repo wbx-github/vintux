@@ -59,7 +59,7 @@ static const void __iomem * __init find_board_config(const void __iomem *limit,
 {
 	const void __iomem *addr;
 	const void __iomem *begin = limit - 0x1000;
-	const void __iomem *end = limit - 0x30000;
+	const void __iomem *end = limit - 0x400000; /* scan full 4 MB */
 
 	for (addr = begin; addr >= end; addr -= 0x1000)
 		if (check_board_data(addr, broken))

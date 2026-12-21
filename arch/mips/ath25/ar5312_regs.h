@@ -55,7 +55,7 @@
 #define AR5312_RST_BASE			0x1c003000
 #define AR5312_RST_SIZE			0x00000100
 #define AR5312_FLASH_BASE		0x1e000000
-#define AR5312_FLASH_SIZE		0x00800000
+#define AR5312_FLASH_SIZE		0x00400000
 
 /*
  * Need these defines to determine true number of ethernet MACs
