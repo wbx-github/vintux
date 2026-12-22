@@ -392,7 +392,7 @@ if [ -z "$cacheit" -o ! -f "$vmz$compression" -o "$vmz$compression" -ot "$kernel
     # recompress the image if we need to
     case $compression in
     .xz)
-        xz --check=crc32 -f -6 "$vmz.$$"
+        xz --check=crc32 --powerpc --lzma2=preset=9e,dict=${XZ_DICT:-8MiB} -f "$vmz.$$"
         ;;
     .gz)
         gzip -n -f -9 "$vmz.$$"
