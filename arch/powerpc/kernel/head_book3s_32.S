@@ -875,9 +875,19 @@ SYM_FUNC_START_LOCAL(early_hash_table)
 	tlbia			/* Clear all TLB entries */
 	sync			/* wait for tlbia/tlbie to finish */
 	TLBSYNC			/* ... on all CPUs */
+#ifdef CONFIG_PPC_BOOK3S_604
 	/* Load the SDR1 register (hash table base & size) */
 	lis	r6, early_hash - PAGE_OFFSET@h
 	ori	r6, r6, 3	/* 256kB table */
+#else
+	/*
+	 * No hash table on 603-only kernels: SDR1 holds the page directory
+	 * used by the software TLB miss handlers, as set in start_here.
+	 */
+	lis	r6, (swapper_pg_dir - PAGE_OFFSET)@h
+	ori	r6, r6, (swapper_pg_dir - PAGE_OFFSET)@l
+	rlwinm	r6, r6, 4, 0xffff01ff
+#endif
 	mtspr	SPRN_SDR1, r6
 	blr
 SYM_FUNC_END(early_hash_table)

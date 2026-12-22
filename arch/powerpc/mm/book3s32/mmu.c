@@ -30,9 +30,17 @@
 
 #include <mm/mmu_decl.h>
 
+#ifdef CONFIG_PPC_BOOK3S_604
 u8 __initdata early_hash[SZ_256K] __aligned(SZ_256K) = {0};
 
 static struct hash_pte __initdata *Hash = (struct hash_pte *)early_hash;
+#else
+/*
+ * 603-only kernels have no hash table: the 256k early hash table (plus up to
+ * 256k of alignment padding in .init.data) would only make the image bigger.
+ */
+static struct hash_pte __initdata *Hash;
+#endif
 static unsigned long __initdata Hash_size, Hash_mask;
 static unsigned int __initdata hash_mb, hash_mb2;
 unsigned long __initdata _SDR1;
