@@ -366,7 +366,13 @@ static struct regval_list ov7670_default_regs[] = {
 	{ 0xc9, 0x60 },		{ REG_COM16, 0x38 },
 	{ 0x56, 0x40 },
 
-	{ 0x34, 0x11 },		{ REG_COM11, COM11_EXP|COM11_HZAUTO },
+	/*
+	 * Night mode: in low light let the frame rate drop to 1/4
+	 * (longer exposure) instead of raising the gain, which shows
+	 * up as heavy colour noise on the OLPC XO-1.
+	 */
+	{ 0x34, 0x11 },
+	{ REG_COM11, COM11_NIGHT|0x40|COM11_EXP|COM11_HZAUTO },
 	{ 0xa4, 0x88 },		{ 0x96, 0 },
 	{ 0x97, 0x30 },		{ 0x98, 0x20 },
 	{ 0x99, 0x30 },		{ 0x9a, 0x84 },
@@ -407,7 +413,7 @@ static struct regval_list ov7670_fmt_yuv422[] = {
 	{ REG_RGB444, 0 },	/* No RGB444 please */
 	{ REG_COM1, 0 },	/* CCIR601 */
 	{ REG_COM15, COM15_R00FF },
-	{ REG_COM9, 0x48 }, /* 32x gain ceiling; 0x8 is reserved bit */
+	{ REG_COM9, 0x28 }, /* 8x gain ceiling; 0x8 is reserved bit */
 	{ 0x4f, 0x80 },		/* "matrix coefficient 1" */
 	{ 0x50, 0x80 },		/* "matrix coefficient 2" */
 	{ 0x51, 0    },		/* vb */
