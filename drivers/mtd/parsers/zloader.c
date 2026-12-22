@@ -32,9 +32,9 @@ enum zloader_part_index
     ZLOADER_PART_LOADER,
     ZLOADER_PART_KERNEL,
     ZLOADER_PART_ROOTFS,
+    ZLOADER_PART_FWCF,
     ZLOADER_PART_BOARDDATA,
     ZLOADER_PART_FIRMWARE,
-    ZLOADER_PART_WHOLEFLASH
 };
 
 /* Template for partitions (do not modify) */
@@ -42,10 +42,10 @@ static const struct mtd_partition zloader_parts_template[] = {
     { .name = "boardconfig", .offset = 0, .size = 0x2000, .mask_flags = 0 },
     { .name = "loader",      .offset = 0, .size = 0x50000, .mask_flags = 0 },
     { .name = "kernel",      .offset = 0x50000, .size = 0x100000, .mask_flags = 0 },
-    { .name = "rootfs",      .offset = 0x150000, .size = 0x2A0000, .mask_flags = 0 },
+    { .name = "rootfs",      .offset = 0x150000, .size = 0x280000, .mask_flags = 0 },
+    { .name = "fwcf",        .offset = 0x3E0000, .size = 0x10000, .mask_flags = 0 },
     { .name = "boarddata",   .offset = 0x3F0000, .size = 0x10000, .mask_flags = 0 },
     { .name = "firmware",    .offset = 0x50000, .size = 0x3A0000, .mask_flags = MTD_WRITEABLE },
-    { .name = "wholeflash",  .offset = 0, .size = 0x400000, .mask_flags = MTD_WRITEABLE }
 };
 
 static int zloader_parse_partitions(struct mtd_info *master,
@@ -122,6 +122,7 @@ static int zloader_parse_partitions(struct mtd_info *master,
     parts[ZLOADER_PART_ROOTFS].size = master->size -
                                       parts[ZLOADER_PART_LOADER].size -
                                       parts[ZLOADER_PART_KERNEL].size -
+                                      parts[ZLOADER_PART_FWCF].size -
                                       parts[ZLOADER_PART_BOARDDATA].size;
 
     /* firmware partition */
@@ -131,10 +132,8 @@ static int zloader_parse_partitions(struct mtd_info *master,
 
     /* boarddata offset after rootfs */
     parts[ZLOADER_PART_BOARDDATA].offset = parts[ZLOADER_PART_ROOTFS].offset +
-                                          parts[ZLOADER_PART_ROOTFS].size;
-
-    /* wholeflash */
-    parts[ZLOADER_PART_WHOLEFLASH].size = master->size;
+                                          parts[ZLOADER_PART_ROOTFS].size +
+					  parts[ZLOADER_PART_FWCF].size;
 
     *pparts = parts;
     vfree(buf);
