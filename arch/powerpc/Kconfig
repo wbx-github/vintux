@@ -1135,6 +1135,9 @@ config PPC4xx_CPM
 	  It also enables support for two different idle states (idle-wait
 	  and idle-doze).
 
+config RBPPC_PCI
+	bool
+
 config FSL_LBC
 	bool "Freescale Local Bus support"
 	help
