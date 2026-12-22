@@ -3,6 +3,7 @@
 #define _LINUX_MATH64_H
 
 #include <linux/types.h>
+#include <linux/compiler.h>
 #include <linux/math.h>
 #include <asm/div64.h>
 #include <vdso/math64.h>
