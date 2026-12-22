@@ -30,6 +30,8 @@ source "drivers/staging/octeon/Kconfig"
 
 source "drivers/staging/iio/Kconfig"
 
+source "drivers/staging/olpc_dcon/Kconfig"
+
 source "drivers/staging/sm750fb/Kconfig"
 
 source "drivers/staging/nvec/Kconfig"
