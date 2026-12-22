@@ -214,6 +214,7 @@ config MIPS_ALCHEMY
 
 config ATH25
 	bool "Atheros AR231x/AR531x SoC support"
+	select BOOT_RAW
 	select CEVT_R4K
 	select CSRC_R4K
 	select DMA_NONCOHERENT
