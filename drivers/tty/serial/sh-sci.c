@@ -579,6 +579,18 @@ static inline unsigned long port_rx_irq_mask(struct uart_port *port)
 	return SCSCR_RIE | (to_sci_port(port)->cfg->scscr & SCSCR_REIE);
 }
 
+/*
+ * The SCI of the RZ SoCs is stopped by clearing TE in the transmit end
+ * interrupt.  This cannot be used on the H8S: TDRE reads as 1 while TE is 0
+ * and TXI is requested as long as TIE and TDRE are set.  A start_tx() with an
+ * empty fifo, as flush_chars() does, would clear TE, leave TIE set and never
+ * get out of the interrupt again.  Keep TE set there.
+ */
+static bool sci_uses_tx_end(struct sci_port *s)
+{
+	return s->type == PORT_SCI && !IS_ENABLED(CONFIG_H8300);
+}
+
 static void sci_start_tx(struct uart_port *port)
 {
 	struct sci_port *s = to_sci_port(port);
@@ -616,7 +628,7 @@ static void sci_start_tx(struct uart_port *port)
 		 * (transmit interrupt enable) or in the same instruction to start
 		 * the transmit process.
 		 */
-		if (s->type == PORT_SCI)
+		if (sci_uses_tx_end(s))
 			ctrl |= SCSCR_TE;
 
 		sci_serial_out(port, SCSCR, ctrl | SCSCR_TIE);
@@ -862,7 +874,7 @@ static void sci_transmit_chars(struct uart_port *port)
 			c = port->x_char;
 			port->x_char = 0;
 		} else if (stopped || !kfifo_get(&tport->xmit_fifo, &c)) {
-			if (s->type == PORT_SCI &&
+			if (sci_uses_tx_end(s) &&
 			    kfifo_is_empty(&tport->xmit_fifo)) {
 				ctrl = sci_serial_in(port, SCSCR);
 				ctrl &= ~SCSCR_TE;
@@ -883,7 +895,7 @@ static void sci_transmit_chars(struct uart_port *port)
 	if (kfifo_len(&tport->xmit_fifo) < WAKEUP_CHARS)
 		uart_write_wakeup(port);
 	if (kfifo_is_empty(&tport->xmit_fifo)) {
-		if (s->type == PORT_SCI) {
+		if (sci_uses_tx_end(s)) {
 			ctrl = sci_serial_in(port, SCSCR);
 			ctrl &= ~SCSCR_TIE;
 			ctrl |= SCSCR_TEIE;
@@ -2724,7 +2736,7 @@ done:
 	 * (transmit interrupt enable) or in the same instruction to
 	 * start the transmitting process. So skip setting TE here for SCI.
 	 */
-	if (s->type != PORT_SCI)
+	if (!sci_uses_tx_end(s))
 		scr_val |= SCSCR_TE;
 	scr_val |= SCSCR_RE | (s->cfg->scscr & ~(SCSCR_CKE1 | SCSCR_CKE0));
 	sci_serial_out(port, SCSCR, scr_val | s->hscif_tot);
