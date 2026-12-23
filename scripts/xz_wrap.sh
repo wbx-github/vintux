@@ -75,6 +75,7 @@ case $SRCARCH in
 	ia64)
 		ALIGN=16
 		BCJ=--ia64
+		;;
 
 	loongarch)
 		ALIGN=4
