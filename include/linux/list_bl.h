@@ -33,11 +33,11 @@
 
 struct hlist_bl_head {
 	struct hlist_bl_node *first;
-};
+} __list_aligned;
 
 struct hlist_bl_node {
 	struct hlist_bl_node *next, **pprev;
-};
+} __list_aligned;
 #define INIT_HLIST_BL_HEAD(ptr) \
 	((ptr)->first = NULL)
 

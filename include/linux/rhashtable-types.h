@@ -17,7 +17,7 @@
 
 struct rhash_head {
 	struct rhash_head __rcu		*next;
-};
+} __list_aligned;
 
 struct rhlist_head {
 	struct rhash_head		rhead;

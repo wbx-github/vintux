@@ -1,0 +1,108 @@
+# SPDX-License-Identifier: GPL-2.0
+if ETRAX_ARCH_V32
+
+config ETRAX_ETHERNET
+	bool "Ethernet support"
+	depends on ETRAX_ARCH_V32 && NETDEVICES
+	select MII
+	help
+	  This option enables the ETRAX FS built-in 10/100Mbit Ethernet
+	  controller.
+
+choice
+	prompt "PHY"
+	depends on ETRAX_ETHERNET
+	default ETRAX_HAVE_PHY
+
+config ETRAX_HAVE_PHY
+	bool "PHY present"
+	help
+	  Search and use the first PHY available on the MDIO bus. Fail
+	  if none is found. Say Y here if you are not in a switched
+	  environment (single port device).
+
+config ETRAX_NO_PHY
+	bool "PHY not present"
+	help
+	  This option disables all MDIO communication with an ethernet
+	  transceiver connected to the MII interface. This option shall
+	  typically be enabled if the MII interface is connected to a
+	  switch. This option should normally be disabled. If enabled,
+	  speed and duplex will be locked to 100 Mbit and full duplex.
+
+config ETRAX_PHY_FALLBACK
+	bool "Fixed PHY fallback"
+	help
+	  If no PHY is found on the MDIO bus, fall back on a fixed
+	  100/Full fixed PHY. Say Y here if you need dynamic PHY
+	  presence detection (switch connection where some but not
+	  all ports have integrated PHYs), otherwise say N.
+
+endchoice
+
+config ETRAX_ETHERNET_IFACE1
+	bool "Enable network interface 1 (uses DMA6 and DMA7)"
+	depends on ETRAX_ETHERNET
+
+config ETRAX_AXISFLASHMAP
+	bool "Axis flash-map support"
+	depends on ETRAX_ARCH_V32
+	select MTD
+	select MTD_CFI
+	select MTD_CFI_AMDSTD
+	select MTD_JEDECPROBE
+	select MTD_BLOCK if BLOCK
+	select MTD_COMPLEX_MAPPINGS
+	select MTD_MTDRAM
+	help
+	  This option enables MTD mapping of flash devices.  Needed to use
+	  flash memories.  If unsure, say Y.
+
+config ETRAX_AXISFLASHMAP_MTD0WHOLE
+	bool "MTD0 is whole boot flash device"
+	depends on ETRAX_AXISFLASHMAP
+	help
+	  When this option is not set, mtd0 refers to the first partition
+	  on the boot flash device. When set, mtd0 refers to the whole
+	  device, with mtd1 referring to the first partition etc.
+
+config ETRAX_PTABLE_SECTOR
+	int "Byte-offset of partition table sector"
+	depends on ETRAX_AXISFLASHMAP
+	default "65536"
+	help
+	  Byte-offset of the partition table in the first flash chip.
+	  The default value is 64kB and should not be changed unless
+	  you know exactly what you are doing. The only valid reason
+	  for changing this is when the flash block size is bigger
+	  than 64kB (e.g. when using two parallel 16 bit flashes).
+
+config ETRAX_NANDFLASH
+	bool "NAND flash support"
+	depends on ETRAX_ARCH_V32
+	select MTD
+	select MTD_RAW_NAND
+	select MTD_NAND_ECC_SW_HAMMING
+	help
+	  This option enables MTD mapping of NAND flash devices.  Needed to use
+	  NAND flash memories.  If unsure, say Y.
+
+config ETRAX_NANDBOOT
+	bool "Boot from NAND flash"
+	depends on ETRAX_NANDFLASH
+	help
+	  This options enables booting from NAND flash devices.
+	  Say Y if your boot code, kernel and root file system is in
+	  NAND flash. Say N if they are in NOR flash.
+
+endif
+config ETRAX_NANDFLASH_CFGFS_SIZE
+	int "Size of cfgfs partition at the end of NAND flash"
+	depends on ETRAX_NANDBOOT
+	default 0
+	help
+	  If not 0, this many bytes are split off the end of the last
+	  partition of the Axis partition table and registered as an
+	  extra MTD partition named "cfgfs" (used by OpenADK cfgfs).
+	  Must be a multiple of the NAND erase block size.
+

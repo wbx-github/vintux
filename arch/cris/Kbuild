@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: GPL-2.0
+obj-y += kernel/ mm/
+obj-$(CONFIG_ETRAX_ARCH_V10) += arch-v10/kernel/ arch-v10/mm/
+obj-$(CONFIG_ETRAX_ARCH_V32) += arch-v32/kernel/ arch-v32/mm/
+obj-$(CONFIG_ETRAXFS) += arch-v32/mach-fs/
+obj-$(CONFIG_OF) += boot/dts/
+
+# for cleaning
+subdir- += boot

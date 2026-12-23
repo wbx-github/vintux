@@ -196,17 +196,30 @@ typedef struct {
 
 #define RCUREF_INIT(i)	{ .refcnt = ATOMIC_INIT(i - 1) }
 
+/*
+ * The kernel keeps flags in the low bits of pointers to these structures
+ * (e.g. page->compound_head shares its storage with page->lru.next, and
+ * bit 0 set there means "tail page").  On CRIS, struct members are only
+ * byte aligned by the ABI, so a list_head embedded after an odd-sized
+ * member can land on an odd address.  Force pointer alignment there.
+ */
+#ifdef CONFIG_CRIS
+#define __list_aligned __attribute__((aligned(sizeof(void *))))
+#else
+#define __list_aligned
+#endif
+
 struct list_head {
 	struct list_head *next, *prev;
-};
+} __list_aligned;
 
 struct hlist_head {
 	struct hlist_node *first;
-};
+} __list_aligned;
 
 struct hlist_node {
 	struct hlist_node *next, **pprev;
-};
+} __list_aligned;
 
 struct ustat {
 	__kernel_daddr_t	f_tfree;

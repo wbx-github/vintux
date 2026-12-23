@@ -68,6 +68,10 @@ case $SRCARCH in
 		fi
 		;;
 
+	cris)
+		ALIGN=2
+		;;
+
 	csky)
 		ALIGN=2
 		;;

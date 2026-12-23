@@ -20,11 +20,11 @@
 
 struct hlist_nulls_head {
 	struct hlist_nulls_node *first;
-};
+} __list_aligned;
 
 struct hlist_nulls_node {
 	struct hlist_nulls_node *next, **pprev;
-};
+} __list_aligned;
 #define NULLS_MARKER(value) (1UL | (((long)value) << 1))
 #define INIT_HLIST_NULLS_HEAD(ptr, nulls) \
 	((ptr)->first = (struct hlist_nulls_node *) NULLS_MARKER(nulls))
