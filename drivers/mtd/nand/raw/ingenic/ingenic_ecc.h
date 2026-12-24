@@ -26,6 +26,7 @@ struct ingenic_ecc_params {
 };
 
 #if IS_ENABLED(CONFIG_MTD_NAND_INGENIC_ECC)
+void ingenic_ecc_hwctl(struct ingenic_ecc *ecc, bool encode);
 int ingenic_ecc_calculate(struct ingenic_ecc *ecc,
 			  struct ingenic_ecc_params *params,
 			  const u8 *buf, u8 *ecc_code);
@@ -36,6 +37,10 @@ int ingenic_ecc_correct(struct ingenic_ecc *ecc,
 void ingenic_ecc_release(struct ingenic_ecc *ecc);
 struct ingenic_ecc *of_ingenic_ecc_get(struct device_node *np);
 #else /* CONFIG_MTD_NAND_INGENIC_ECC */
+static inline void ingenic_ecc_hwctl(struct ingenic_ecc *ecc, bool encode)
+{
+}
+
 static inline int ingenic_ecc_calculate(struct ingenic_ecc *ecc,
 			  struct ingenic_ecc_params *params,
 			  const u8 *buf, u8 *ecc_code)
@@ -62,6 +67,8 @@ static inline struct ingenic_ecc *of_ingenic_ecc_get(struct device_node *np)
 
 struct ingenic_ecc_ops {
 	void (*disable)(struct ingenic_ecc *ecc);
+	/* optional: called before the data transfer of each ECC step */
+	void (*hwctl)(struct ingenic_ecc *ecc, bool encode);
 	int (*calculate)(struct ingenic_ecc *ecc,
 			 struct ingenic_ecc_params *params,
 			 const u8 *buf, u8 *ecc_code);

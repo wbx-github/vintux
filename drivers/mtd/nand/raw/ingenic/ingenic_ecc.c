@@ -25,6 +25,12 @@
  * Return: 0 on success, -ETIMEDOUT if timed out while waiting for ECC
  * controller.
  */
+void ingenic_ecc_hwctl(struct ingenic_ecc *ecc, bool encode)
+{
+	if (ecc->ops->hwctl)
+		ecc->ops->hwctl(ecc, encode);
+}
+
 int ingenic_ecc_calculate(struct ingenic_ecc *ecc,
 			  struct ingenic_ecc_params *params,
 			  const u8 *buf, u8 *ecc_code)

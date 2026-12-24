@@ -105,7 +105,8 @@
 	keyboard {
 		compatible = "gpio-matrix-keypad";
 
-		col-scan-delay-us = <10>;
+		/* 10us is too short for some keys, they are only seen sometimes */
+		col-scan-delay-us = <100>;
 		debounce-delay-ms = <10>;
 		wakeup-source;
 
@@ -114,6 +115,12 @@
 		col-gpios = <&gpc 10 0>, <&gpc 11 0>, <&gpc 12 0>, <&gpc 13 0>,
 			    <&gpc 14 0>, <&gpc 15 0>, <&gpc 16 0>, <&gpc 17 0>;
 		gpio-activelow;
+		/*
+		 * Inactive columns left floating keep the row active while
+		 * other columns are scanned, so a key press reports its
+		 * whole row. Drive them high instead.
+		 */
+		drive-inactive-cols;
 
 		linux,keymap =
 			<MATRIX_KEY(0, 0, KEY_F1)>,	/* S2 */
@@ -215,10 +222,22 @@
 		io-channels = <&adc INGENIC_ADC_AUX>;
 	};
 
+	backlight: backlight {
+		compatible = "pwm-backlight";
+		pwms = <&pwm 7 30000 0>;
+		brightness-levels = <0 255>;
+		num-interpolated-steps = <255>;
+		default-brightness-level = <145>;
+
+		pinctrl-names = "default";
+		pinctrl-0 = <&pins_pwm7>;
+	};
+
 	panel: panel {
 		compatible = "giantplus,gpm940b0";
 
 		power-supply = <&vcc>;
+		backlight = <&backlight>;
 
 		port {
 			panel_input: endpoint {
@@ -293,7 +312,17 @@
 
 				partition@800000 {
 					label = "rootfs";
-					reg = <0x800000 0x0>;
+					reg = <0x800000 0x7e800000>;
+				};
+
+				/*
+				 * cfgfs; the last 4 blocks (2 MiB) of the NAND
+				 * stay outside any partition, they hold the
+				 * on-flash bad block table (nand-on-flash-bbt).
+				 */
+				partition@7f000000 {
+					label = "cfgfs";
+					reg = <0x7f000000 0xe00000>;
 				};
 			};
 		};
@@ -321,6 +350,12 @@
 		groups = "lcd-8bit";
 	};
 
+	pins_pwm7: pwm7 {
+		function = "pwm7";
+		groups = "pwm7";
+		bias-disable;
+	};
+
 	pins_nemc: nemc {
 		function = "nand";
 		groups = "nand-fre-fwe", "nand-cs1";
@@ -336,13 +371,20 @@
 		mmc {
 			function = "mmc";
 			groups = "mmc-1bit", "mmc-4bit";
-			bias-disable;
+			bias-pull-up;
 		};
 
 		mmc-gpios {
 			pins = "PD0", "PD2";
 			bias-disable;
 		};
+	};
+
+	/* MMC bus driven low while the slot is powered off */
+	pins_mmc_sleep: mmc-sleep {
+		pins = "PD8", "PD9", "PD10", "PD11", "PD12", "PD13";
+		bias-disable;
+		output-low;
 	};
 };
 
@@ -352,8 +394,12 @@
 	cd-gpios = <&gpd 0 GPIO_ACTIVE_HIGH>;
 	vmmc-supply = <&mmc_power>;
 
-	pinctrl-names = "default";
+	/* SDIO WLAN cards (Spectec SDW-823, KS7010) need time after power-up */
+	post-power-on-delay-ms = <200>;
+
+	pinctrl-names = "default", "sleep";
 	pinctrl-0 = <&pins_mmc>;
+	pinctrl-1 = <&pins_mmc_sleep>;
 };
 
 &tcu {

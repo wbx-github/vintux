@@ -70,8 +70,7 @@ static int jz4740_ecc_calculate(struct ingenic_ecc *ecc,
 	unsigned int timeout = 1000;
 	int i;
 
-	jz4740_ecc_reset(ecc, true);
-
+	/* engine was reset and enabled in jz4740_ecc_hwctl() before the data */
 	do {
 		status = readl(ecc->base + JZ_REG_NAND_IRQ_STAT);
 	} while (!(status & JZ_NAND_STATUS_ENC_FINISH) && --timeout);
@@ -122,8 +121,7 @@ static int jz4740_ecc_correct(struct ingenic_ecc *ecc,
 	uint32_t reg, status, error;
 	unsigned int timeout = 1000;
 
-	jz4740_ecc_reset(ecc, false);
-
+	/* engine was reset and enabled in jz4740_ecc_hwctl() before the data */
 	for (i = 0; i < params->bytes; ++i)
 		writeb(ecc_code[i], ecc->base + JZ_REG_NAND_PAR0 + i);
 
@@ -171,8 +169,14 @@ static void jz4740_ecc_disable(struct ingenic_ecc *ecc)
 	writel(reg, ecc->base + JZ_REG_NAND_ECC_CTRL);
 }
 
+static void jz4740_ecc_hwctl(struct ingenic_ecc *ecc, bool encode)
+{
+	jz4740_ecc_reset(ecc, encode);
+}
+
 static const struct ingenic_ecc_ops jz4740_ecc_ops = {
 	.disable = jz4740_ecc_disable,
+	.hwctl = jz4740_ecc_hwctl,
 	.calculate = jz4740_ecc_calculate,
 	.correct = jz4740_ecc_correct,
 };

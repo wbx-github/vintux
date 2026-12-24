@@ -141,8 +141,16 @@ static const struct mtd_ooblayout_ops jz4725b_ooblayout_ops = {
 static void ingenic_nand_ecc_hwctl(struct nand_chip *chip, int mode)
 {
 	struct ingenic_nand *nand = to_ingenic_nand(nand_to_mtd(chip));
+	struct ingenic_nfc *nfc = to_ingenic_nfc(nand->chip.controller);
 
 	nand->reading = (mode == NAND_ECC_READ);
+
+	/*
+	 * The JZ4740 RS engine snoops the data on the NAND bus, so it has
+	 * to be reset and enabled before the data of each step is transferred.
+	 */
+	if (nfc->ecc)
+		ingenic_ecc_hwctl(nfc->ecc, !nand->reading);
 }
 
 static int ingenic_nand_ecc_calculate(struct nand_chip *chip, const u8 *dat,
@@ -240,8 +248,14 @@ static int ingenic_nand_attach_chip(struct nand_chip *chip)
 	if (chip->bbt_options & NAND_BBT_USE_FLASH)
 		chip->bbt_options |= NAND_BBT_NO_OOB;
 
-	if (nfc->soc_info->oob_first)
+	if (nfc->soc_info->oob_first) {
 		chip->ecc.read_page = nand_read_page_hwecc_oob_first;
+		/*
+		 * The JZ4740 RS decoder reports erased (all 0xff) chunks as
+		 * uncorrectable, let the NAND core detect erased pages.
+		 */
+		chip->ecc.options |= NAND_ECC_GENERIC_ERASED_CHECK;
+	}
 
 	/* For legacy reasons we use a different layout on the qi,lb60 board. */
 	if (of_machine_is_compatible("qi,lb60"))
