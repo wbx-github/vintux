@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0
+config EARLY_PRINTK
+	bool "Early printk"
+	default y
+	help
+	  Start the early console on the UART that /chosen/stdout-path in the
+	  device tree names, without "earlycon" on the command line.

@@ -1,0 +1,141 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config LM32
+	def_bool y
+	select ARCH_32BIT_OFF_T
+	select ARCH_HAS_BINFMT_FLAT
+	select COMMON_CLK
+	select CPU_NO_EFFICIENT_FFS
+	select GENERIC_ATOMIC64
+	select GENERIC_CPU_DEVICES
+	select GENERIC_ENTRY
+	select GENERIC_IRQ_SHOW
+	select GENERIC_LIB_ASHLDI3
+	select GENERIC_LIB_ASHRDI3
+	select GENERIC_LIB_CMPDI2
+	select GENERIC_LIB_LSHRDI3
+	select GENERIC_LIB_MULDI3
+	select GENERIC_LIB_UCMPDI2
+	select GENERIC_SCHED_CLOCK
+	select HAVE_ARCH_TRACEHOOK
+	select HAVE_GENERIC_TIF_BITS
+	select HAVE_MOD_ARCH_SPECIFIC
+	select HAVE_PAGE_SIZE_4KB
+	select HAVE_SYSCALL_TRACEPOINTS
+	select IRQ_DOMAIN
+	select MODULES_USE_ELF_RELA
+	select NO_DMA
+	select OF
+	select OF_EARLY_FLATTREE
+	select THREAD_INFO_IN_TASK
+	select TIMER_OF
+	select UACCESS_MEMCPY
+
+config CPU_BIG_ENDIAN
+	def_bool y
+
+config MMU
+	def_bool n
+
+config GENERIC_CALIBRATE_DELAY
+	def_bool y
+
+config GENERIC_CSUM
+	def_bool y
+
+config GENERIC_HWEIGHT
+	def_bool y
+
+config NO_IOPORT_MAP
+	def_bool y
+
+config NR_CPUS
+	int
+	default 1
+
+config PGTABLE_LEVELS
+	int
+	default 1
+
+menu "Processor, board and features"
+
+choice
+	prompt "LM32 platform"
+	default PLAT_MILKYMIST
+
+config PLAT_MILKYMIST
+	bool "Milkymist"
+	select LM32_MILKYMIST_TIMER
+	help
+	  Milkymist SoC with the sysctl timers, as modelled by the QEMU
+	  "milkymist" machine.
+
+config PLAT_LITEX
+	bool "LiteX"
+	select LITEX
+	select LM32_LITEX_TIMER
+	help
+	  A LiteX SoC with the LM32 CPU (litex_sim, or an FPGA board such
+	  as the Digilent Atlys).  The UART and timer0 are taken from the
+	  device tree.
+
+endchoice
+
+config LM32_MILKYMIST_TIMER
+	bool
+
+config LM32_LITEX_TIMER
+	bool
+
+config CPU_CLOCK
+	int "CPU clock [Hz]"
+	default "80000000" if PLAT_MILKYMIST
+	default "100000000"
+	help
+	  Used for the timers when neither the hardware nor the device tree
+	  gives the clock frequency.
+
+config KERNEL_BASE_ADDR
+	hex "Physical address where the kernel is loaded"
+	default "0x40000000"
+	help
+	  The kernel is linked to and runs from this address.  It has to be
+	  the start of the main memory.
+
+config LM32_BUILTIN_DTB_NAME
+	string "Built-in device tree"
+	default "milkymist_one" if PLAT_MILKYMIST
+	default "litex_sim" if PLAT_LITEX
+	help
+	  Name of the file in arch/lm32/boot/dts, without .dts, that is
+	  linked into the kernel.  "make simpleImage.<name>" overrides it.
+
+config LM32_HW_JTAG
+	bool "Leave the debug exceptions to a JTAG debugger"
+	help
+	  Do not take over the debug exception base address (DEBA), so that
+	  breakpoints and watchpoints go to the debug monitor.  ptrace
+	  breakpoints do not work then.
+
+	  You should normally say N here, unless you debug the kernel by JTAG.
+
+source "kernel/Kconfig.hz"
+
+config ARCH_FORCE_MAX_ORDER
+	int "Order of maximal physically contiguous allocations"
+	default "13"
+	help
+	  Without an MMU, vmalloc() needs physically contiguous pages, and
+	  the xz decoder for an initramfs allocates its dictionary that way:
+	  8 MiB for xz -6.  The usual value of 10 caps a block at 4 MiB.
+
+config CMDLINE
+	string "Default kernel command string"
+	default ""
+	help
+	  Used when neither the boot loader nor the device tree passes one.
+
+config CMDLINE_FORCE
+	bool "Always use the default kernel command string"
+	depends on CMDLINE != ""
+
+endmenu

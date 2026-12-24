@@ -408,11 +408,23 @@ static int liteuart_console_setup(struct console *co, char *options)
 	return uart_set_options(port, co, baud, parity, bits, flow);
 }
 
+/* accept console=ttyLXU0, the name of the tty, besides console=liteuart0 */
+static int liteuart_console_match(struct console *co, char *name, int idx,
+				  char *options)
+{
+	if (strcmp(name, "ttyLXU") != 0)
+		return -ENODEV;
+
+	co->index = idx;
+	return liteuart_console_setup(co, options);
+}
+
 static struct console liteuart_console = {
 	.name = KBUILD_MODNAME,
 	.write = liteuart_console_write,
 	.device = uart_console_device,
 	.setup = liteuart_console_setup,
+	.match = liteuart_console_match,
 	.flags = CON_PRINTBUFFER,
 	.index = -1,
 	.data = &liteuart_driver,

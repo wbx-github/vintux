@@ -1524,6 +1524,26 @@ config SERIAL_MILBEAUT_USIO_CONSOLE
 	  receives all kernel messages and warnings and which allows logins in
 	  single user mode).
 
+config SERIAL_MILKYMIST
+	bool "Milkymist UART support"
+	depends on LM32
+	select SERIAL_CORE
+	help
+	  The UART of the Milkymist SoC, also in the QEMU "milkymist" machine.
+
+config SERIAL_MILKYMIST_NR_UARTS
+	int "Maximum number of Milkymist serial ports"
+	depends on SERIAL_MILKYMIST
+	default "1"
+
+config SERIAL_MILKYMIST_CONSOLE
+	bool "Milkymist UART console support"
+	depends on SERIAL_MILKYMIST
+	select SERIAL_CORE_CONSOLE
+	select SERIAL_EARLYCON
+	help
+	  Allow to use the Milkymist UART as system console (ttyS0).
+
 config SERIAL_LITEUART
 	tristate "LiteUART serial port support"
 	depends on HAS_IOMEM
