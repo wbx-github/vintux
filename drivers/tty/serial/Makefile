@@ -46,6 +46,7 @@ obj-$(CONFIG_SERIAL_IMX)		+= imx.o
 obj-$(CONFIG_SERIAL_IMX_EARLYCON)	+= imx_earlycon.o
 obj-$(CONFIG_SERIAL_IP22_ZILOG)		+= ip22zilog.o
 obj-$(CONFIG_SERIAL_JSM)		+= jsm/
+obj-$(CONFIG_SERIAL_KVX_SCALL_COMM)	+= kvx_scall_comm.o
 obj-$(CONFIG_SERIAL_LANTIQ)		+= lantiq.o
 obj-$(CONFIG_SERIAL_LITEUART)		+= liteuart.o
 obj-$(CONFIG_SERIAL_HS_LPC32XX)		+= lpc32xx_hs.o

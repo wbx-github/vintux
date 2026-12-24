@@ -834,4 +834,34 @@ config SUNPLUS_SP7021_INTC
 	  chained controller, routing all interrupt source in P-Chip to
 	  the primary controller on C-Chip.
 
+config KVX_CORE_INTC
+	bool
+	depends on KVX
+	select IRQ_DOMAIN
+
+config KVX_IPI_CTRL
+	bool
+	depends on KVX && SMP
+
+config KVX_APIC_GIC
+	bool
+	depends on KVX
+	select GENERIC_IRQ_EFFECTIVE_AFF_MASK if SMP
+	select IRQ_DOMAIN_HIERARCHY
+
+config KVX_APIC_MAILBOX
+	bool
+	depends on KVX
+	select GENERIC_IRQ_EFFECTIVE_AFF_MASK if SMP
+	select GENERIC_MSI_IRQ
+	select IRQ_DOMAIN_HIERARCHY
+	select IRQ_MSI_IOMMU
+	select IRQ_MSI_LIB
+
+config KVX_ITGEN
+	bool
+	depends on KVX
+	select GENERIC_MSI_IRQ
+	select IRQ_DOMAIN_HIERARCHY
+
 endmenu

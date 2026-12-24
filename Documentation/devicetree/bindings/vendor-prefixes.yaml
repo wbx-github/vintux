@@ -849,6 +849,8 @@ patternProperties:
     description: JTY
   "^kam,.*":
     description: Kamstrup A/S
+  "^kalray,.*":
+    description: Kalray Inc.
   "^karo,.*":
     description: Ka-Ro electronics GmbH
   "^keithkoep,.*":

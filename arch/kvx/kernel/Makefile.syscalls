@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+# renameat, newstat and rlimit are obsolete on new ports, but userspace built
+# against the kvx ABI of the 4.19 - 5.x kernels relies on them.
+syscall_abis_64 += kvx renameat newstat rlimit

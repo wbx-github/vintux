@@ -58,6 +58,7 @@ static struct addr_range text_ranges[] = {
 static struct sym_entry **table;
 static unsigned int table_size, table_cnt;
 static int all_symbols;
+static unsigned long long min_addr;
 
 static int token_profit[0x10000];
 
@@ -68,7 +69,7 @@ static unsigned char best_table_len[256];
 
 static void usage(void)
 {
-	fprintf(stderr, "Usage: kallsyms [--all-symbols] in.map > out.S\n");
+	fprintf(stderr, "Usage: kallsyms [--all-symbols] [--min-addr=<addr>] in.map > out.S\n");
 	exit(1);
 }
 
@@ -153,6 +154,10 @@ static struct sym_entry *read_symbol(FILE *in, char **buf, size_t *buf_len)
 
 	if (strcmp(name, "_text") == 0)
 		_text = addr;
+
+	/* Ignore the boot code that is not part of the kernel mapping */
+	if (addr < min_addr)
+		return NULL;
 
 	/* Ignore most absolute/undefined (?) symbols. */
 	if (is_ignored_symbol(name, type))
@@ -718,6 +723,7 @@ int main(int argc, char **argv)
 	while (1) {
 		static const struct option long_options[] = {
 			{"all-symbols",     no_argument, &all_symbols,     1},
+			{"min-addr",        required_argument, NULL, 'm'},
 			{},
 		};
 
@@ -725,7 +731,9 @@ int main(int argc, char **argv)
 
 		if (c == -1)
 			break;
-		if (c != 0)
+		if (c == 'm')
+			min_addr = strtoull(optarg, NULL, 16);
+		else if (c != 0)
 			usage();
 	}
 

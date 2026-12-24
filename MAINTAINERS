@@ -14056,6 +14056,22 @@ S:	Supported
 T:	git git://git.kernel.org/pub/scm/virt/kvm/kvm.git
 F:	arch/x86/kvm/xen.*
 
+KVX ARCHITECTURE
+S:	Orphan
+W:	https://github.com/kalray/linux_coolidge
+F:	Documentation/arch/kvx/
+F:	Documentation/devicetree/bindings/interrupt-controller/kalray,kvx-core-intc.txt
+F:	Documentation/devicetree/bindings/perf/kalray-pm.txt
+F:	arch/kvx/
+F:	drivers/irqchip/irq-kvx-*.c
+F:	drivers/mailbox/kvx-mailbox.c
+F:	drivers/nvmem/kvx-otp-nv.c
+F:	drivers/power/reset/kvx-scall-poweroff.c
+F:	drivers/soc/kvx/
+F:	drivers/tty/serial/kvx_scall_comm.c
+F:	drivers/watchdog/kvx_wdt.c
+F:	include/linux/irqchip/irq-kvx-*.h
+
 L3MDEV
 M:	David Ahern <dsahern@kernel.org>
 L:	netdev@vger.kernel.org

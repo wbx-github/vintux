@@ -275,6 +275,15 @@ config POWER_RESET_XGENE
 	help
 	  Reboot support for the APM SoC X-Gene Eval boards.
 
+config POWER_RESET_KVX_SCALL_POWEROFF
+	bool "Kalray kvx syscall poweroff driver"
+	depends on KVX
+	help
+	  This driver provides power support for KVX via magic syscall.
+
+	  Say Y here if you want to be able to poweroff the system using
+	  magic syscalls.
+
 config POWER_RESET_KEYSTONE
 	bool "Keystone reset driver"
 	depends on ARCH_KEYSTONE || COMPILE_TEST

@@ -154,6 +154,12 @@ kallsyms()
 		kallsymopt="${kallsymopt} --all-symbols"
 	fi
 
+	# The kvx boot code is linked at its physical address in the smem, too far
+	# away from the kernel for the relative offsets of the kallsyms table.
+	if is_enabled CONFIG_KVX; then
+		kallsymopt="${kallsymopt} --min-addr=ffffff8000000000"
+	fi
+
 	info KSYMS "${2}.S"
 	scripts/kallsyms ${kallsymopt} "${1}" > "${2}.S"
 

@@ -1002,6 +1002,16 @@ config SERIAL_SIFIVE_CONSOLE
 	  your boot loader about how to pass options to the kernel at
 	  boot time.)
 
+config SERIAL_KVX_SCALL_COMM
+	bool "kvx syscall communication"
+	depends on KVX
+	select SERIAL_CORE
+	select SERIAL_CORE_CONSOLE
+	select SERIAL_EARLYCON
+	help
+	  Add support for emulating a serial device using KVX magic syscall.
+	  These magic syscalls are both supported by JTAG and ISS.
+
 config SERIAL_LANTIQ
 	tristate "Lantiq serial driver"
 	depends on (LANTIQ || X86) || COMPILE_TEST
