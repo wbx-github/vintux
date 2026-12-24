@@ -2017,6 +2017,10 @@ static void dwc2_hc_n_intr(struct dwc2_hsotg *hsotg, int chnum)
 	struct dwc2_host_chan *chan;
 	u32 hcint, hcintraw, hcintmsk;
 
+#ifdef CONFIG_UBICOM32
+	ubi32_dwc_dma_ready(hsotg->regs);
+#endif
+
 	chan = hsotg->hc_ptr_array[chnum];
 
 	hcintraw = dwc2_readl(hsotg, HCINT(chnum));

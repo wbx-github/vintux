@@ -23,6 +23,9 @@
 #include <linux/etherdevice.h>
 #include <linux/gpio/consumer.h>
 #include <linux/unaligned.h>
+#ifdef CONFIG_UBICOM32
+#include <asm/board_mac.h>
+#endif
 
 #include "hw.h"
 #include "hw-ops.h"
@@ -484,6 +487,35 @@ static void ath9k_hw_init_defaults(struct ath_hw *ah)
 		ah->tx_trig_level = (AR_FTRIG_512B >> AR_FTRIG_S);
 }
 
+#ifdef CONFIG_UBICOM32
+/*
+ * WLAN cards on Ubicom boards (e.g. WD My Net N900) often carry only a
+ * placeholder address in their EEPROM: 01:02:03:04:05:06 or the Atheros template
+ * addresses 00:03:7f:00:00:00 and 00:03:7f:00:01:00, which AR9300 cards without
+ * an address get when their calibration data is applied to the reference
+ * templates.  Use the board addresses base + 2, base + 3, ... in probe order
+ * then, eth0 and eth1 have the first two.
+ */
+static void ath9k_hw_board_macaddr(u8 *mac)
+{
+	static const u8 placeholder[ETH_ALEN] = { 1, 2, 3, 4, 5, 6 };
+	static const u8 ath_oui[3] = { 0x00, 0x03, 0x7f };
+	static unsigned int next_idx = 2;
+	u32 nic = (mac[3] << 16) | (mac[4] << 8) | mac[5];
+
+	if (is_valid_ether_addr(mac) &&
+	    memcmp(mac, placeholder, ETH_ALEN) &&
+	    (memcmp(mac, ath_oui, sizeof(ath_oui)) || nic > 0x000100))
+		return;
+
+	ubicom32_board_mac(next_idx++, mac);
+}
+#else
+static inline void ath9k_hw_board_macaddr(u8 *mac)
+{
+}
+#endif
+
 static void ath9k_hw_init_macaddr(struct ath_hw *ah)
 {
 	struct ath_common *common = ath9k_hw_common(ah);
@@ -500,6 +532,7 @@ static void ath9k_hw_init_macaddr(struct ath_hw *ah)
 		common->macaddr[2 * i] = eeval >> 8;
 		common->macaddr[2 * i + 1] = eeval & 0xff;
 	}
+	ath9k_hw_board_macaddr(common->macaddr);
 
 	if (is_valid_ether_addr(common->macaddr))
 		return;

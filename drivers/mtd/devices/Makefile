@@ -19,6 +19,7 @@ obj-$(CONFIG_MTD_AR2315)	+= ar2315.o
 obj-$(CONFIG_MTD_BCM47XXSFLASH)	+= bcm47xxsflash.o
 obj-$(CONFIG_MTD_ST_SPI_FSM)    += st_spi_fsm.o
 obj-$(CONFIG_MTD_POWERNV_FLASH)	+= powernv_flash.o
+obj-$(CONFIG_MTD_UBI32_FC)	+= ubi32-fc.o
 obj-$(CONFIG_MTD_INTEL_DG)	+= mtd_intel_dg.o
 
 

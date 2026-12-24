@@ -72,11 +72,26 @@
 #define __GENDWARFKSYMS_EXPORT(sym)
 #endif
 
+#ifdef CONFIG_UBICOM32
+/* The assembler has no statement separator and ";" starts a comment. */
+#define ___EXPORT_SYMBOL_ASM(sym, license, ns)			\
+	"	.section \".export_symbol\",\"a\"	\n"	\
+	"__export_symbol_" __stringify(sym) ":	\n"		\
+	"	.asciz \"" license "\"		\n"		\
+	"	.ascii \"" ns "\\0\"		\n"		\
+	"	.balign 4			\n"		\
+	"	.long " __stringify(sym) "	\n"		\
+	"	.previous			\n"
+#else
+#define ___EXPORT_SYMBOL_ASM(sym, license, ns)			\
+	__stringify(___EXPORT_SYMBOL(sym, license, ns))
+#endif
+
 #define __EXPORT_SYMBOL(sym, license, ns)			\
 	extern typeof(sym) sym;					\
 	__ADDRESSABLE(sym)					\
 	__GENDWARFKSYMS_EXPORT(sym)				\
-	asm(__stringify(___EXPORT_SYMBOL(sym, license, ns)))
+	asm(___EXPORT_SYMBOL_ASM(sym, license, ns))
 
 #endif
 

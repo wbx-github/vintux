@@ -1050,6 +1050,33 @@ static int dwc2_limit_speed(struct dwc2_hsotg *hsotg)
 	return 0;
 }
 
+/* The values of the vendor driver, there is no device tree. */
+static void dwc2_set_ubicom32_params(struct dwc2_hsotg *hsotg)
+{
+	struct dwc2_core_params *p = &hsotg->params;
+
+	p->otg_caps.hnp_support = false;
+	p->otg_caps.srp_support = false;
+	p->speed = DWC2_SPEED_PARAM_HIGH;
+	p->phy_type = DWC2_PHY_TYPE_PARAM_UTMI;
+	p->phy_utmi_width = 16;
+	p->i2c_enable = false;
+	p->reload_ctl = false;
+	p->acg_enable = false;
+	p->power_down = DWC2_POWER_DOWN_PARAM_NONE;
+	p->no_clock_gating = true;
+	p->lpm = false;
+	p->lpm_clock_gating = false;
+	p->besl = false;
+	p->hird_threshold_en = false;
+	p->max_transfer_size = 65535;
+	p->max_packet_count = 511;
+	p->host_rx_fifo_size = 600;
+	p->host_nperio_tx_fifo_size = 512;
+	p->host_perio_tx_fifo_size = 512;
+	p->ahbcfg = GAHBCFG_HBSTLEN_INCR4 << GAHBCFG_HBSTLEN_SHIFT;
+}
+
 typedef void (*set_params_cb)(struct dwc2_hsotg *data);
 
 int dwc2_init_params(struct dwc2_hsotg *hsotg)
@@ -1063,6 +1090,8 @@ int dwc2_init_params(struct dwc2_hsotg *hsotg)
 	set_params = device_get_match_data(hsotg->dev);
 	if (set_params) {
 		set_params(hsotg);
+	} else if (IS_ENABLED(CONFIG_UBICOM32)) {
+		dwc2_set_ubicom32_params(hsotg);
 	} else {
 		const struct pci_device_id *pmatch =
 			pci_match_id(dwc2_pci_ids, to_pci_dev(hsotg->dev->parent));

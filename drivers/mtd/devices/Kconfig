@@ -198,6 +198,26 @@ config MTD_INTEL_DG
 	  To compile this driver as a module, choose M here: the module
 	  will be called mtd-intel-dg.
 
+config MTD_UBI32_FC
+	bool "Ubicom32 Flash Controller support"
+	depends on UBICOM32 && MTD=y
+	default y
+	help
+	  SPI NOR flash attached to the Ubicom32 flash controller.
+
+	  If the boot loader partition table has an "upgrade" partition
+	  with a SEAMA firmware image (WD My Net N900), a squashfs in
+	  image [1] is registered as read-only "rootfs" partition and
+	  used as root device unless root= is given.
+
+config MTD_UBI32_FC_CFGFS
+	bool "Use the last 128 KiB of rootfs_data as cfgfs partition"
+	depends on MTD_UBI32_FC
+	help
+	  Split a "cfgfs" partition for the OpenADK configuration
+	  filesystem off the end of the "rootfs_data" partition of the
+	  boot loader partition table.
+
 comment "Disk-On-Chip Device Drivers"
 
 config MTD_DOCG3

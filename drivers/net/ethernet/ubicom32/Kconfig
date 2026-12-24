@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: GPL-2.0-only
+config NET_VENDOR_UBICOM32
+	bool "Ubicom32 on-chip Ethernet"
+	depends on UBICOM32
+	default y
+	help
+	  If you have a board with an Ubicom32 processor, say Y.
+
+if NET_VENDOR_UBICOM32
+
+config UBICOM32_NA
+	bool "Ubicom32 Network Accelerator (IP8K)"
+	default y
+	help
+	  Ethernet MACs of the IP8K processors.  They are driven by a firmware
+	  that runs on other hardware threads of the processor.
+
+endif # NET_VENDOR_UBICOM32

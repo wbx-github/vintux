@@ -1636,6 +1636,33 @@ config SERIAL_ETRAXFS_CONSOLE
 	default y
 	select SERIAL_CORE_CONSOLE
 
+config SERIAL_UBI32_SERDES
+	bool "Ubicom serial port support"
+	depends on UBICOM32
+	select SERIAL_CORE
+	default y
+	help
+	  Add support for the Ubicom serial interface.
+
+config SERIAL_UBI32_SERDES_CONSOLE
+	bool "Ubicom serial console support"
+	depends on SERIAL_UBI32_SERDES
+	select SERIAL_CORE_CONSOLE
+	default y
+
+config SERIAL_UBI32_MAILBOX
+	bool "Ubicom mailbox support"
+	depends on UBICOM32
+	select SERIAL_CORE
+	help
+	  Add support for the Ubicom mailbox interface.
+
+config SERIAL_UBI32_MAILBOX_CONSOLE
+	bool "Ubicom mailbox console support"
+	depends on SERIAL_UBI32_MAILBOX
+	select SERIAL_CORE_CONSOLE
+	default y
+
 endmenu
 
 config SERIAL_MCTRL_GPIO

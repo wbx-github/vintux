@@ -1135,6 +1135,15 @@ config SUNPLUS_WATCHDOG
 	  To compile this driver as a module, choose M here: the
 	  module will be called sunplus_wdt.
 
+# UBICOM32 Architecture
+
+config UBI32_WDT
+	tristate "Ubicom32 watchdog"
+	depends on UBICOM32
+	select WATCHDOG_CORE
+	help
+	  Watchdog timer of the Ubicom32 processors.
+
 # X86 (i386 + ia64 + x86_64) Architecture
 
 config ACQUIRE_WDT

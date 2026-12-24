@@ -1156,6 +1156,36 @@ static void dwc2_hc_do_ping(struct dwc2_hsotg *hsotg,
 	dwc2_writel(hsotg, hcchar, HCCHAR(chan->hc_num));
 }
 
+/*
+ * Sometimes a disable request is still pending in an idle channel.  The core
+ * would halt the next transfer immediately without a reason then.  Let the core
+ * process the request before the channel is used, like it is done for all
+ * channels in dwc2_core_host_init().
+ */
+static void dwc2_hc_flush_disable(struct dwc2_hsotg *hsotg,
+				  struct dwc2_host_chan *chan)
+{
+	u32 hcchar = dwc2_readl(hsotg, HCCHAR(chan->hc_num));
+	u32 val;
+
+	if (!(hcchar & HCCHAR_CHDIS) || (hcchar & HCCHAR_CHENA))
+		return;
+
+	val = hcchar | HCCHAR_CHENA | HCCHAR_CHDIS;
+	val &= ~HCCHAR_EPDIR;
+	dwc2_writel(hsotg, val, HCCHAR(chan->hc_num));
+	if (dwc2_hsotg_wait_bit_clear(hsotg, HCCHAR(chan->hc_num),
+				      HCCHAR_CHENA, 1000))
+		dev_warn_ratelimited(hsotg->dev,
+				     "Unable to clear enable on channel %d\n",
+				     chan->hc_num);
+
+	/* Clear the interrupts of the halt and restore the characteristics. */
+	dwc2_writel(hsotg, 0xffffffff & ~HCINTMSK_RESERVED14_31,
+		    HCINT(chan->hc_num));
+	dwc2_writel(hsotg, hcchar & ~HCCHAR_CHDIS, HCCHAR(chan->hc_num));
+}
+
 /**
  * dwc2_hc_start_transfer() - Does the setup for a data transfer for a host
  * channel and starts the transfer
@@ -1201,6 +1231,9 @@ static void dwc2_hc_start_transfer(struct dwc2_hsotg *hsotg,
 
 	if (dbg_hc(chan))
 		dev_vdbg(hsotg->dev, "%s()\n", __func__);
+
+	if (IS_ENABLED(CONFIG_UBICOM32) && hsotg->params.host_dma)
+		dwc2_hc_flush_disable(hsotg, chan);
 
 	if (chan->do_ping) {
 		if (!hsotg->params.host_dma) {

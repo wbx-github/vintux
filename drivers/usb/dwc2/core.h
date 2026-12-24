@@ -1228,6 +1228,38 @@ struct dwc2_hsotg {
 #endif /* CONFIG_USB_DWC2_PERIPHERAL || CONFIG_USB_DWC2_DUAL_ROLE */
 };
 
+#ifdef CONFIG_UBICOM32
+#include <asm/ubicom32-asm.h>
+
+void ubi32_dwc_dma_ready(void __iomem *regs);
+
+/*
+ * The USB 2.0 cores of the IP8K raise an asynchronous bus error when the
+ * hardware threads access them at the same time, so serialize all accesses with
+ * the global lock that is reserved for this.  While it is held, the PIC thread
+ * doesn't deliver interrupts.  The jump waits until the access has left the
+ * pipeline.
+ */
+static inline u32 dwc2_readl(struct dwc2_hsotg *hsotg, u32 offset)
+{
+	u32 val;
+
+	UBICOM32_LOCK(USB_AERROR_LOCK_BIT);
+	val = readl(hsotg->regs + offset);
+	asm volatile ("	jmpt.f	.+4	\n\t" : : "r" (val) : "memory");
+	UBICOM32_UNLOCK(USB_AERROR_LOCK_BIT);
+
+	return val;
+}
+
+static inline void dwc2_writel(struct dwc2_hsotg *hsotg, u32 value, u32 offset)
+{
+	UBICOM32_LOCK(USB_AERROR_LOCK_BIT);
+	writel(value, hsotg->regs + offset);
+	asm volatile ("	jmpt.f	.+4	\n\t" : : : "memory");
+	UBICOM32_UNLOCK(USB_AERROR_LOCK_BIT);
+}
+#else
 /* Normal architectures just use readl/write */
 static inline u32 dwc2_readl(struct dwc2_hsotg *hsotg, u32 offset)
 {
@@ -1251,6 +1283,7 @@ static inline void dwc2_writel(struct dwc2_hsotg *hsotg, u32 value, u32 offset)
 	pr_info("info:: wrote %08x to %p\n", value, hsotg->regs + offset);
 #endif
 }
+#endif
 
 static inline void dwc2_readl_rep(struct dwc2_hsotg *hsotg, u32 offset,
 				  void *buffer, unsigned int count)

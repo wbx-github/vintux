@@ -26,6 +26,13 @@
 #define __KSYM_REF(sym)		".long " #sym
 #endif
 
+#ifdef CONFIG_UBICOM32
+/* The linker doesn't adjust the references to merged strings. */
+# define __KSTRTAB_FLAGS	"\"a\",%progbits"
+#else
+# define __KSTRTAB_FLAGS	"\"aMS\",%progbits,1"
+#endif
+
 /*
  * For every exported symbol, do the following:
  *
@@ -38,7 +45,7 @@
  * former apparently works on all arches according to the binutils source.
  */
 #define __KSYMTAB(name, sym, sec, ns)						\
-	asm("	.section \"__ksymtab_strings\",\"aMS\",%progbits,1"	"\n"	\
+	asm("	.section \"__ksymtab_strings\"," __KSTRTAB_FLAGS		"\n"	\
 	    "__kstrtab_" #name ":"					"\n"	\
 	    "	.asciz \"" #name "\""					"\n"	\
 	    "__kstrtabns_" #name ":"					"\n"	\
