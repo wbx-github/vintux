@@ -30,6 +30,7 @@
 
 #include <linux/bcm47xx_sprom.h>
 #include <linux/export.h>
+#include <linux/minmax.h>
 #include <linux/types.h>
 #include <linux/ethtool.h>
 #include <linux/phy.h>
@@ -42,6 +43,7 @@
 #include <asm/idle.h>
 #include <asm/prom.h>
 #include <asm/reboot.h>
+#include <asm/setup.h>
 #include <asm/time.h>
 #include <bcm47xx.h>
 #include <bcm47xx_board.h>
@@ -110,10 +112,27 @@ static void bcm47xx_machine_halt(void)
 }
 
 #ifdef CONFIG_BCM47XX_SSB
+/*
+ * Some devices have their serial console connected to the second UART. Usually
+ * the kernel_args of the boot loader tell us, but the user may have changed
+ * them, so also check for the known boards.
+ */
+static bool __init bcm47xx_console_on_second_uart(void)
+{
+	char buf[100];
+
+	/* The NVRAM is available as soon as the SSB bus is registered */
+	bcm47xx_board_detect();
+	if (bcm47xx_board_get() == BCM47XX_BOARD_NETGEAR_WGT634U)
+		return true;
+
+	return bcm47xx_nvram_getenv("kernel_args", buf, sizeof(buf)) >= 0 &&
+	       strstr(buf, "console=ttyS1");
+}
+
 static void __init bcm47xx_register_ssb(void)
 {
 	int err;
-	char buf[100];
 	struct ssb_mipscore *mcore;
 
 	err = ssb_bus_host_soc_register(&bcm47xx_bus.ssb, SSB_ENUM_BASE);
@@ -121,17 +140,13 @@ static void __init bcm47xx_register_ssb(void)
 		panic("Failed to initialize SSB bus (err %d)", err);
 
 	mcore = &bcm47xx_bus.ssb.mipscore;
-	if (bcm47xx_nvram_getenv("kernel_args", buf, sizeof(buf)) >= 0) {
-		if (strstr(buf, "console=ttyS1")) {
-			struct ssb_serial_port port;
+	if (mcore->nr_serial_ports > 1 && bcm47xx_console_on_second_uart()) {
+		pr_debug("Swapping serial ports!\n");
+		swap(mcore->serial_ports[0], mcore->serial_ports[1]);
 
-			pr_debug("Swapping serial ports!\n");
-			/* swap serial ports */
-			memcpy(&port, &mcore->serial_ports[0], sizeof(port));
-			memcpy(&mcore->serial_ports[0], &mcore->serial_ports[1],
-			       sizeof(port));
-			memcpy(&mcore->serial_ports[1], &port, sizeof(port));
-		}
+		/* prom_init() has set up the first UART */
+		setup_8250_early_printk_port((unsigned long)mcore->serial_ports[0].regs,
+					     mcore->serial_ports[0].reg_shift, 0);
 	}
 }
 #endif
