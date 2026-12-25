@@ -238,7 +238,29 @@ struct bcm47xx_board_type_list2 bcm47xx_board_list_board_type_num[] __initconst 
 	{ {0}, NULL},
 };
 
+/* Detected by bcm47xx_board_is_wgt634u() */
+static const
+struct bcm47xx_board_type bcm47xx_board_wgt634u __initconst = {
+	BCM47XX_BOARD_NETGEAR_WGT634U, "Netgear WGT634U"
+};
+
 static struct bcm47xx_board_store bcm47xx_board = {BCM47XX_BOARD_NO, "Unknown Board"};
+
+/*
+ * Nothing in the environment of the Netgear WGT634U identifies the board, even
+ * the boardtype is missing on some devices. But it is the only known board
+ * with a BCM5365 and a CFE which uses this environment format.
+ */
+static bool __init bcm47xx_board_is_wgt634u(void)
+{
+#ifdef CONFIG_BCM47XX_SSB
+	return bcm47xx_bus_type == BCM47XX_BUS_TYPE_SSB &&
+	       bcm47xx_bus.ssb.chip_id == 0x5365 &&
+	       bcm47xx_nvram_is_cfe_env();
+#else
+	return false;
+#endif
+}
 
 static __init const struct bcm47xx_board_type *bcm47xx_board_get_nvram(void)
 {
@@ -248,6 +270,9 @@ static __init const struct bcm47xx_board_type *bcm47xx_board_get_nvram(void)
 	const struct bcm47xx_board_type_list1 *e1;
 	const struct bcm47xx_board_type_list2 *e2;
 	const struct bcm47xx_board_type_list3 *e3;
+
+	if (bcm47xx_board_is_wgt634u())
+		return &bcm47xx_board_wgt634u;
 
 	if (bcm47xx_nvram_getenv("model_name", buf1, sizeof(buf1)) >= 0) {
 		for (e1 = bcm47xx_board_list_model_name; e1->value1; e1++) {
