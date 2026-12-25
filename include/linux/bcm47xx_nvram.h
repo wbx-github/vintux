@@ -14,6 +14,7 @@ int bcm47xx_nvram_init_from_iomem(void __iomem *nvram_start, size_t res_size);
 int bcm47xx_nvram_init_from_mem(u32 base, u32 lim);
 int bcm47xx_nvram_getenv(const char *name, char *val, size_t val_len);
 int bcm47xx_nvram_gpio_pin(const char *name);
+bool bcm47xx_nvram_is_cfe_env(void);
 char *bcm47xx_nvram_get_contents(size_t *val_len);
 static inline void bcm47xx_nvram_release_contents(char *nvram)
 {
@@ -38,6 +39,11 @@ static inline int bcm47xx_nvram_gpio_pin(const char *name)
 {
 	return -ENOTSUPP;
 };
+
+static inline bool bcm47xx_nvram_is_cfe_env(void)
+{
+	return false;
+}
 
 static inline char *bcm47xx_nvram_get_contents(size_t *val_len)
 {
