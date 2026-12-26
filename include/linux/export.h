@@ -14,14 +14,22 @@
  * side effect of the *.o build rule.
  */
 
+/* C_SYM(x) is the assembler level name of the C symbol x */
+#ifdef CONFIG_HAVE_UNDERSCORE_SYMBOL_PREFIX
+#define __C_SYM(sym)	_##sym
+#else
+#define __C_SYM(sym)	sym
+#endif
+#define C_SYM(sym)	__C_SYM(sym)
+
 #ifdef CONFIG_64BIT
 #define __EXPORT_SYMBOL_REF(sym)			\
 	.balign 8				ASM_NL	\
-	.quad sym
+	.quad C_SYM(sym)
 #else
 #define __EXPORT_SYMBOL_REF(sym)			\
 	.balign 4				ASM_NL	\
-	.long sym
+	.long C_SYM(sym)
 #endif
 
 /*

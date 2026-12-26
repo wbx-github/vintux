@@ -6,6 +6,7 @@
  * (Borrowed code from kernel/configs.c)
  */
 
+#include <linux/export.h>
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/kobject.h>
@@ -18,11 +19,11 @@
 
 asm (
 "	.pushsection .rodata, \"a\"		\n"
-"	.global kernel_headers_data		\n"
-"kernel_headers_data:				\n"
+"	.global " __stringify(C_SYM(kernel_headers_data)) "		\n"
+__stringify(C_SYM(kernel_headers_data)) ":				\n"
 "	.incbin \"kernel/kheaders_data.tar.xz\"	\n"
-"	.global kernel_headers_data_end		\n"
-"kernel_headers_data_end:			\n"
+"	.global " __stringify(C_SYM(kernel_headers_data_end)) "		\n"
+__stringify(C_SYM(kernel_headers_data_end)) ":			\n"
 "	.popsection				\n"
 );
 

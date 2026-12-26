@@ -31,6 +31,22 @@ config DEBUG_PINCTRL
 	help
 	  Say Y here to add some extra checks and diagnostics to PINCTRL calls.
 
+config PINCTRL_ADI2
+	bool "ADI pin controller driver"
+	depends on BF54x
+	depends on !GPIO_ADI
+	select PINMUX
+	select GPIOLIB
+	select IRQ_DOMAIN
+	help
+	  This is the pin controller and GPIO driver for the ADI BF54x
+	  processors. This option is selected automatically when a BF54x
+	  processor is selected.
+
+config PINCTRL_BF54x
+	def_bool y if BF54x
+	select PINCTRL_ADI2
+
 config PINCTRL_AMD
 	bool "AMD GPIO pin control"
 	depends on HAS_IOMEM

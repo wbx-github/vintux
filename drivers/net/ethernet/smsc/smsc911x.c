@@ -2383,6 +2383,10 @@ static int smsc911x_probe_config(struct smsc911x_platform_config *config,
 	u32 width = 0;
 	int err;
 
+	/* boards without a firmware description pass platform data instead */
+	if (!dev_fwnode(dev))
+		return -ENXIO;
+
 	phy_interface = device_get_phy_mode(dev);
 	if (phy_interface < 0)
 		phy_interface = PHY_INTERFACE_MODE_NA;

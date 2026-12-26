@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: GPL-2.0
+obj-y += kernel/ mm/ mach-common/
+
+# If we have a machine-specific directory, then include it in the build.
+ifneq ($(MACHINE),)
+obj-y += mach-$(MACHINE)/ mach-$(MACHINE)/boards/
+endif
+
+ifeq ($(CONFIG_MPU),y)
+obj-y += kernel/cplb-mpu/
+else
+obj-y += kernel/cplb-nompu/
+endif
+
+# for cleaning
+subdir- += boot

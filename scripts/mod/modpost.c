@@ -708,6 +708,24 @@ static const char *sym_name(struct elf_info *elf, Elf_Sym *sym)
 	return sym ? elf->strtab + sym->st_name : "";
 }
 
+#ifndef EM_BLACKFIN
+#define EM_BLACKFIN		106
+#endif
+
+/*
+ * Like sym_name(), but returns the name as used in C.  Blackfin toolchains
+ * put an underscore in front of it.
+ */
+static const char *c_sym_name(struct elf_info *elf, Elf_Sym *sym)
+{
+	const char *name = sym_name(elf, sym);
+
+	if (elf->hdr->e_machine == EM_BLACKFIN && name[0] == '_')
+		name++;
+
+	return name;
+}
+
 /*
  * Check whether the 'string' argument matches one of the 'patterns',
  * an array of shell wildcard patterns (glob).
@@ -1021,10 +1039,10 @@ static void default_mismatch_handler(const char *modname, struct elf_info *elf,
 	char taddr_str[16];
 
 	from = find_fromsym(elf, faddr, fsecndx);
-	fromsym = sym_name(elf, from);
+	fromsym = c_sym_name(elf, from);
 
 	tsym = find_tosym(elf, taddr, tsym);
-	tosym = sym_name(elf, tsym);
+	tosym = c_sym_name(elf, tsym);
 
 	/* check whitelist - we may ignore it */
 	if (!secref_whitelist(fromsec, fromsym, tosec, tosym))
@@ -1093,7 +1111,7 @@ static void check_export_symbol(struct module *mod, struct elf_info *elf,
 		return;
 	}
 
-	name = sym_name(elf, sym);
+	name = c_sym_name(elf, sym);
 	if (strcmp(label_name + strlen(prefix), name)) {
 		error("%s: .export_symbol section references '%s', but it does not seem to be an export symbol\n",
 		      mod->name, name);
@@ -1616,7 +1634,7 @@ static void read_symbols(const char *modname)
 	}
 
 	for (sym = info.symtab_start; sym < info.symtab_stop; sym++) {
-		symname = remove_dot(info.strtab + sym->st_name);
+		symname = remove_dot((char *)c_sym_name(&info, sym));
 
 		handle_symbol(mod, &info, sym, symname);
 		handle_moddevtable(mod, &info, sym, symname);

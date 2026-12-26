@@ -5,7 +5,7 @@
  * This software may be used and distributed according to the terms
  * of the GNU General Public License, incorporated herein by reference.
  *
- * Usage: kallsyms [--all-symbols] in.map > out.S
+ * Usage: kallsyms [--all-symbols] [--underscore-prefix] in.map > out.S
  *
  *      Table compression uses all the unused char codes on the symbols and
  *  maps these to the most used substrings (tokens). For instance, it might
@@ -114,6 +114,9 @@ static void check_symbol_range(const char *sym, unsigned long long addr,
 	}
 }
 
+/* the toolchain adds an underscore to the C symbols */
+static int underscore_prefix;
+
 static struct sym_entry *read_symbol(FILE *in, char **buf, size_t *buf_len)
 {
 	char *name, type, *p;
@@ -164,6 +167,12 @@ static struct sym_entry *read_symbol(FILE *in, char **buf, size_t *buf_len)
 		return NULL;
 
 	check_symbol_range(name, addr, text_ranges, ARRAY_SIZE(text_ranges));
+
+	/* C symbols are listed without the prefix the toolchain adds */
+	if (underscore_prefix && name[0] == '_' && name[1]) {
+		name++;
+		len--;
+	}
 
 	/* include the type field in the symbol name, so that it gets
 	 * compressed together */
@@ -285,9 +294,11 @@ static void read_map(const char *in)
 
 static void output_label(const char *label)
 {
-	printf(".globl %s\n", label);
+	const char *prefix = underscore_prefix ? "_" : "";
+
+	printf(".globl %s%s\n", prefix, label);
 	printf("\tALGN\n");
-	printf("%s:\n", label);
+	printf("%s%s:\n", prefix, label);
 }
 
 /* uncompress a compressed symbol. When this function is called, the best table
@@ -722,6 +733,7 @@ int main(int argc, char **argv)
 {
 	while (1) {
 		static const struct option long_options[] = {
+			{"underscore-prefix", no_argument, &underscore_prefix, 1},
 			{"all-symbols",     no_argument, &all_symbols,     1},
 			{"min-addr",        required_argument, NULL, 'm'},
 			{},

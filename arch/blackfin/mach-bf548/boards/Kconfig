@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-2.0
+choice
+	prompt "System type"
+	default BFIN548_EZKIT
+	help
+	  Select your board!
+
+config BFIN548_EZKIT
+	bool "BF548-EZKIT"
+	help
+	  BFIN548-EZKIT board support.
+	  
+config BFIN548_BLUETECHNIX_CM
+	bool "Bluetechnix CM-BF548"
+	depends on (BF548)
+	help
+	  CM-BF548 support for DEV-Board.	  
+
+config UCBF54X_EMM
+	bool "Arcturus Networks uCBF54x-EMM"
+	depends on BF548
+	select UCBOOTLOADER
+	help
+	  Support for the Arcturus Networks uCBF54x-EMM module, a 200 pin
+	  SO-DIMM with an ADSP-BF548, 64 MB DDR SDRAM, 32 MB NOR flash and
+	  a SMSC LAN911x Ethernet controller.
+
+endchoice
+
+config UCBOOTLOADER
+	bool
+	help
+	  The kernel is started by the Arcturus Networks uCbootloader. It
+	  loads a flat kernel image to CONFIG_BOOT_LOAD and takes the entry
+	  point from the second word of the image.

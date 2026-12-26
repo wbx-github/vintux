@@ -48,6 +48,24 @@
 #define flat_get_relocate_addr(rel)	(rel)
 #endif
 
+/*
+ * Blackfin splits the upper and lower half of an address into two instructions.
+ * The part of the address that does not fit is in a relocation entry of its own
+ * that comes first and stays in effect until the next one.
+ */
+#ifndef flat_set_persistent
+static inline bool flat_set_persistent(u32 relval, u32 *persistent)
+{
+	return false;
+}
+
+static inline int flat_get_addr_from_rp_persistent(u32 __user *rp, u32 relval,
+		u32 flags, u32 *addr, u32 persistent)
+{
+	return flat_get_addr_from_rp(rp, relval, flags, addr);
+}
+#endif
+
 /****************************************************************************/
 
 /*
@@ -771,6 +789,8 @@ static int load_flat_file(struct linux_binprm *bprm,
 	 * __start to address 4 so that is okay).
 	 */
 	if (rev > OLD_FLAT_VERSION) {
+		u32 persistent = 0;
+
 		for (i = 0; i < relocs; i++) {
 			u32 addr, relval;
 			__be32 tmp;
@@ -783,6 +803,8 @@ static int load_flat_file(struct linux_binprm *bprm,
 			if (get_user(tmp, reloc + i))
 				return -EFAULT;
 			relval = ntohl(tmp);
+			if (flat_set_persistent(relval, &persistent))
+				continue;
 			addr = flat_get_relocate_addr(relval);
 			rp = (u32 __user *)calc_reloc(addr, libinfo);
 			if (rp == (u32 __user *)RELOC_FAILED) {
@@ -791,7 +813,8 @@ static int load_flat_file(struct linux_binprm *bprm,
 			}
 
 			/* Get the pointer's value.  */
-			ret = flat_get_addr_from_rp(rp, relval, flags, &addr);
+			ret = flat_get_addr_from_rp_persistent(rp, relval, flags,
+							       &addr, persistent);
 			if (unlikely(ret))
 				goto err;
 

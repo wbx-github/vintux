@@ -5,8 +5,8 @@
 	__INITRODATA
 
 	.align 8
-	.globl system_certificate_list
-system_certificate_list:
+	.globl C_SYM(system_certificate_list)
+C_SYM(system_certificate_list):
 __cert_list_start:
 __module_cert_start:
 	.incbin "certs/signing_key.x509"
@@ -15,21 +15,21 @@ __module_cert_end:
 __cert_list_end:
 
 #ifdef CONFIG_SYSTEM_EXTRA_CERTIFICATE
-	.globl system_extra_cert
-	.size system_extra_cert, CONFIG_SYSTEM_EXTRA_CERTIFICATE_SIZE
-system_extra_cert:
+	.globl C_SYM(system_extra_cert)
+	.size C_SYM(system_extra_cert), CONFIG_SYSTEM_EXTRA_CERTIFICATE_SIZE
+C_SYM(system_extra_cert):
 	.fill CONFIG_SYSTEM_EXTRA_CERTIFICATE_SIZE, 1, 0
 
 	.align 4
-	.globl system_extra_cert_used
-system_extra_cert_used:
+	.globl C_SYM(system_extra_cert_used)
+C_SYM(system_extra_cert_used):
 	.int 0
 
 #endif /* CONFIG_SYSTEM_EXTRA_CERTIFICATE */
 
 	.align 8
-	.globl system_certificate_list_size
-system_certificate_list_size:
+	.globl C_SYM(system_certificate_list_size)
+C_SYM(system_certificate_list_size):
 #ifdef CONFIG_64BIT
 	.quad __cert_list_end - __cert_list_start
 #else
@@ -37,8 +37,8 @@ system_certificate_list_size:
 #endif
 
 	.align 8
-	.globl module_cert_size
-module_cert_size:
+	.globl C_SYM(module_cert_size)
+C_SYM(module_cert_size):
 #ifdef CONFIG_64BIT
 	.quad __module_cert_end - __module_cert_start
 #else

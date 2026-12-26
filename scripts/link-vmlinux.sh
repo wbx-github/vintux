@@ -160,6 +160,10 @@ kallsyms()
 		kallsymopt="${kallsymopt} --min-addr=ffffff8000000000"
 	fi
 
+	if is_enabled CONFIG_HAVE_UNDERSCORE_SYMBOL_PREFIX; then
+		kallsymopt="${kallsymopt} --underscore-prefix"
+	fi
+
 	info KSYMS "${2}.S"
 	scripts/kallsyms ${kallsymopt} "${1}" > "${2}.S"
 

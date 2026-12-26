@@ -24,16 +24,16 @@
 
 #ifndef cond_syscall
 #define cond_syscall(x)	asm(				\
-	".weak " __stringify(x) "\n\t"			\
-	".set  " __stringify(x) ","			\
-		 __stringify(sys_ni_syscall))
+	".weak " __stringify(C_SYM(x)) "\n\t"		\
+	".set  " __stringify(C_SYM(x)) ","		\
+		 __stringify(C_SYM(sys_ni_syscall)))
 #endif
 
 #ifndef SYSCALL_ALIAS
 #define SYSCALL_ALIAS(alias, name) asm(			\
-	".globl " __stringify(alias) "\n\t"		\
-	".set   " __stringify(alias) ","		\
-		  __stringify(name))
+	".globl " __stringify(C_SYM(alias)) "\n\t"	\
+	".set   " __stringify(C_SYM(alias)) ","	\
+		  __stringify(C_SYM(name)))
 #endif
 
 #define __page_aligned_data	__section(".data..page_aligned") __aligned(PAGE_SIZE)

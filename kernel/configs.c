@@ -9,6 +9,7 @@
  * Copyright (C) 2002 Hewlett-Packard Company
  */
 
+#include <linux/export.h>
 #include <linux/kernel.h>
 #include <linux/module.h>
 #include <linux/proc_fs.h>
@@ -23,11 +24,11 @@
 asm (
 "	.pushsection .rodata, \"a\"		\n"
 "	.ascii \"IKCFG_ST\"			\n"
-"	.global kernel_config_data		\n"
-"kernel_config_data:				\n"
+"	.global " __stringify(C_SYM(kernel_config_data)) "		\n"
+__stringify(C_SYM(kernel_config_data)) ":				\n"
 "	.incbin \"kernel/config_data.gz\"	\n"
-"	.global kernel_config_data_end		\n"
-"kernel_config_data_end:			\n"
+"	.global " __stringify(C_SYM(kernel_config_data_end)) "		\n"
+__stringify(C_SYM(kernel_config_data_end)) ":			\n"
 "	.ascii \"IKCFG_ED\"			\n"
 "	.popsection				\n"
 );

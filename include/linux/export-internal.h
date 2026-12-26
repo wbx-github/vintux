@@ -60,16 +60,22 @@
 	    "	.previous"						"\n"	\
 	)
 
+#ifdef CONFIG_HAVE_UNDERSCORE_SYMBOL_PREFIX
+#define KSYM_DATA(name)		_##name
+#else
+#define KSYM_DATA(name)		name
+#endif
+
 #ifdef CONFIG_IA64
 #define KSYM_FUNC(name)		@fptr(name)
 #elif defined(CONFIG_PARISC) && defined(CONFIG_64BIT)
 #define KSYM_FUNC(name)		P%name
 #else
-#define KSYM_FUNC(name)		name
+#define KSYM_FUNC(name)		KSYM_DATA(name)
 #endif
 
 #define KSYMTAB_FUNC(name, sec, ns)	__KSYMTAB(name, KSYM_FUNC(name), sec, ns)
-#define KSYMTAB_DATA(name, sec, ns)	__KSYMTAB(name, name, sec, ns)
+#define KSYMTAB_DATA(name, sec, ns)	__KSYMTAB(name, KSYM_DATA(name), sec, ns)
 
 #define SYMBOL_CRC(sym, crc, sec)   \
 	asm(".section \"___kcrctab" sec "+" #sym "\",\"a\""	"\n" \
