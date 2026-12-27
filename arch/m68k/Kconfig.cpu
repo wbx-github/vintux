@@ -248,6 +248,7 @@ config M5307
 config M532x
 	bool "MCF532x"
 	depends on !MMU
+	select COLDFIRE_SW_A7
 	select COLDFIRE_TIMERS
 	select M53xx
 	select HAVE_CACHE_CB
@@ -257,6 +258,7 @@ config M532x
 config M537x
 	bool "MCF537x"
 	depends on !MMU
+	select COLDFIRE_SW_A7
 	select COLDFIRE_TIMERS
 	select M53xx
 	select HAVE_CACHE_CB
