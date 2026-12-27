@@ -20,6 +20,7 @@
 #include <asm/mcfsim.h>
 #include <asm/mcfuart.h>
 #include <asm/mcfqspi.h>
+#include <asm/ucbootstrap.h>
 #include <linux/platform_data/edma.h>
 #include <linux/platform_data/dma-mcf-edma.h>
 #include <linux/platform_data/mmc-esdhc-mcf.h>
@@ -99,6 +100,12 @@ static struct platform_device mcf_uart = {
 #define FEC_NAME	"enet-fec"
 static struct fec_platform_data fec_pdata = {
 	.phy		= PHY_INTERFACE_MODE_RMII,
+};
+#define FEC_PDATA	(&fec_pdata)
+#elif defined(CONFIG_UCBOOTLOADER)
+#define FEC_NAME	"fec"
+static struct fec_platform_data fec_pdata = {
+	.phy		= PHY_INTERFACE_MODE_MII,
 };
 #define FEC_PDATA	(&fec_pdata)
 #else
@@ -683,6 +690,9 @@ static void __init mcf_uart_set_irq(void)
 static int __init mcf_init_devices(void)
 {
 	mcf_uart_set_irq();
+#if defined(CONFIG_UCBOOTLOADER) && defined(MCFFEC_BASE0)
+	ucboot_get_hwaddr(0, fec_pdata.mac);
+#endif
 	platform_add_devices(mcf_devices, ARRAY_SIZE(mcf_devices));
 	return 0;
 }

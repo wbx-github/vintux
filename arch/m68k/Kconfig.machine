@@ -268,6 +268,14 @@ config SECUREEDGEMP3
 	help
 	  Support for the SnapGear SecureEdge/MP3 platform.
 
+config UC532X
+	bool "Arcturus Networks uC5328/uC53281 module support"
+	depends on M532x
+	select UCBOOTLOADER
+	help
+	  Support for the Arcturus Networks uC5328 and uC53281 uCdimm modules
+	  with 16 or 32 MiB of NOR flash and 32 or 64 MiB of DDR RAM.
+
 config M5407C3
 	bool "Motorola M5407C3 board support"
 	depends on M5407
@@ -332,6 +340,17 @@ config UBOOT
 	help
 	  If you say Y here kernel will try to collect command
 	  line parameters from the initial u-boot stack.
+
+config UCBOOTLOADER
+	bool "Support for the Arcturus uCbootloader"
+	depends on M53xx
+	depends on !UBOOT
+	help
+	  Say Y here if the kernel is started by the Arcturus Networks
+	  uCbootloader. The bootloader has already set up clocks, SDRAM and
+	  chip selects, so this is not done again. It stays in RAM below
+	  KERNELBASE, and the kernel command line, the ethernet address and
+	  the flash layout are read from its environment.
 
 config 4KSTACKS
 	bool "Use 4Kb for kernel stacks instead of 8Kb"

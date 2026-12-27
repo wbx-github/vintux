@@ -25,6 +25,7 @@
 #include <asm/mcfdma.h>
 #include <asm/mcfwdebug.h>
 #include <asm/mcfclk.h>
+#include <asm/ucbootstrap.h>
 
 /***************************************************************************/
 
@@ -189,6 +190,12 @@ static void __init m53xx_uarts_init(void)
 {
 	/* UART GPIO initialization */
 	writew(readw(MCFGPIO_PAR_UART) | 0x0FFF, MCFGPIO_PAR_UART);
+#ifdef CONFIG_UC532X
+	/* UART2 is on the TIN2/TIN3 pins */
+	writeb((readb(MCFGPIO_PAR_TIMER) & 0x0f) |
+	       MCF_GPIO_PAR_TIMER_PAR_TIN2_UTXD2 |
+	       MCF_GPIO_PAR_TIMER_PAR_TIN3_URXD2, MCFGPIO_PAR_TIMER);
+#endif
 }
 
 /***************************************************************************/
@@ -212,7 +219,10 @@ static void __init m53xx_fec_init(void)
 
 void __init config_BSP(char *commandp, int size)
 {
-#if !defined(CONFIG_BOOTPARAM)
+#if defined(CONFIG_UCBOOTLOADER)
+	ucboot_init_console();
+	ucboot_init_cmdline(commandp, size);
+#elif !defined(CONFIG_BOOTPARAM)
 	/* Copy command line from FLASH to local buffer... */
 	memcpy(commandp, (char *) 0x4000, 4);
 	if(strncmp(commandp, "kcl ", 4) == 0){

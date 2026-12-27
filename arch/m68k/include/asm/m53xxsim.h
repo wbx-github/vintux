@@ -169,7 +169,10 @@
 	addl	#CORE_SRAM_SIZE, %sp
 	jsr	sysinit
 .endm
+/* the uCbootloader has already done this, with values for its board */
+#ifndef CONFIG_UCBOOTLOADER
 #define	PLATFORM_SETUP	m5329EVB_setup
+#endif
 
 #endif /* __ASSEMBLER__ */
 

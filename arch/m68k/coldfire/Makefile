@@ -42,6 +42,8 @@ obj-$(CONFIG_MCF8390)	+= mcf8390.o
 obj-$(CONFIG_AMCORE)	+= amcore.o
 obj-$(CONFIG_STMARK2)	+= stmark2.o
 
+obj-$(CONFIG_UCBOOTLOADER) += ucbootstrap.o
+
 obj-$(CONFIG_PCI)	+= pci.o
 
 obj-y			+= gpio.o

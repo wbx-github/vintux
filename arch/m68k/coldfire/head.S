@@ -145,6 +145,15 @@ _start0:
 .equ	.,_start0+0x1000
 #endif
 
+#ifdef CONFIG_UCBOOTLOADER
+/*
+ *	The uCbootloader copies the image to KERNELBASE and fetches the
+ *	initial stack pointer and program counter from its first two words.
+ */
+	.long	.
+	.long	_start
+#endif
+
 /*
  *	This is the codes first entry point. This is where it all
  *	begins...

@@ -18,6 +18,7 @@
 #include <asm/coldfire.h>
 #include <asm/mcfsim.h>
 #include <asm/mcfwdebug.h>
+#include <asm/ucbootstrap.h>
 
 /***************************************************************************/
 
@@ -53,8 +54,12 @@ void __init trap_init(void)
 	 */
 	for (i = 3; (i <= 23); i++)
 		_ramvec[i] = trap;
-	for (i = 33; (i <= 63); i++)
+	for (i = 33; (i <= 63); i++) {
+		/* keep the entry point of the resident bootloader */
+		if (IS_ENABLED(CONFIG_UCBOOTLOADER) && i == UCBOOT_VECTOR)
+			continue;
 		_ramvec[i] = trap;
+	}
 	for (i = 24; (i <= 31); i++)
 		_ramvec[i] = inthandler;
 	for (i = 64; (i < 255); i++)

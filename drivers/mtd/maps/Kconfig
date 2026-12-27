@@ -341,6 +341,14 @@ config MTD_UCLINUX
 	help
 	  Map driver to support image based filesystems for uClinux.
 
+config MTD_UCBOOTLOADER
+	bool "Flash map for the Arcturus uCbootloader"
+	depends on UCBOOTLOADER && MTD_CFI
+	help
+	  Map driver for the NOR flash of Arcturus Networks modules. The
+	  location of the flash and the partitions are read from the
+	  environment of the uCbootloader.
+
 config MTD_PLATRAM
 	tristate "Map driver for platform device RAM (mtd-ram)"
 	select MTD_RAM
