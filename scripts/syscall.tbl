@@ -302,6 +302,9 @@
 
 244	kvx	cachectl			sys_cachectl
 
+244	nds32	cacheflush			sys_cacheflush
+245	nds32	fp_udfiex_crtl			sys_fp_udfiex_crtl
+
 244	or1k	or1k_atomic			sys_or1k_atomic
 
 258	riscv	riscv_hwprobe			sys_riscv_hwprobe

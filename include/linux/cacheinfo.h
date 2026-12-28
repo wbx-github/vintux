@@ -147,7 +147,7 @@ static inline int get_cpu_cacheinfo_id(int cpu, int level)
 	return ci ? ci->id : -1;
 }
 
-#if defined(CONFIG_ARM64) || defined(CONFIG_ARM)
+#if defined(CONFIG_ARM64) || defined(CONFIG_ARM) || defined(CONFIG_NDS32)
 #define use_arch_cache_info()	(true)
 #else
 #define use_arch_cache_info()	(false)

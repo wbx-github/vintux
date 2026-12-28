@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: GPL-2.0-only
+
+obj-y				+= kernel/ mm/ boot/dts/
+obj-$(CONFIG_FPU)		+= math-emu/
+
+# for cleaning
+subdir-				+= boot
