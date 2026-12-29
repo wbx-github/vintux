@@ -31,6 +31,49 @@
 unsigned short secureedge5410_ioport;
 
 /*
+ * External hardware watchdog. It can not be disabled and is serviced by
+ * reading from this address, the bootloader does the same from its
+ * timer loop.
+ */
+#define SECUREEDGE_WDT_ADDR	0xb8000000
+#define SECUREEDGE_WDT_PERIOD	(HZ / 10)
+
+static void secureedge5410_wdt_service(void)
+{
+	(void)__raw_readb(SECUREEDGE_WDT_ADDR);
+}
+
+static void secureedge5410_wdt_timer_fn(struct timer_list *t);
+static DEFINE_TIMER(secureedge5410_wdt_timer, secureedge5410_wdt_timer_fn);
+
+static void secureedge5410_wdt_timer_fn(struct timer_list *t)
+{
+	secureedge5410_wdt_service();
+	mod_timer(&secureedge5410_wdt_timer, jiffies + SECUREEDGE_WDT_PERIOD);
+}
+
+static int __init secureedge5410_wdt_init(void)
+{
+	secureedge5410_wdt_timer_fn(&secureedge5410_wdt_timer);
+	pr_info("SnapGear: servicing hardware watchdog\n");
+	return 0;
+}
+early_initcall(secureedge5410_wdt_init);
+
+/* The timer is not running yet, printing the boot log takes some time */
+static int __init secureedge5410_wdt_console_init(void)
+{
+	secureedge5410_wdt_service();
+	return 0;
+}
+console_initcall(secureedge5410_wdt_console_init);
+
+static void __init secureedge5410_setup(char **cmdline_p)
+{
+	secureedge5410_wdt_service();
+}
+
+/*
  * 16 MB NOR flash. Only the image is writeable. The other partitions are
  * read-only on purpose, a damaged boot partition can only be repaired
  * with external hardware.
@@ -172,6 +215,7 @@ static void __init init_snapgear_IRQ(void)
 	printk("Setup SnapGear IRQ/IPR ...\n");
 	/* enable individual interrupt mode for externals */
 	plat_irq_setup_pins(IRQ_MODE_IRQ);
+	secureedge5410_wdt_service();
 }
 
 /*
@@ -179,5 +223,6 @@ static void __init init_snapgear_IRQ(void)
  */
 static struct sh_machine_vector mv_snapgear __initmv = {
 	.mv_name		= "SnapGear SecureEdge5410",
+	.mv_setup		= secureedge5410_setup,
 	.mv_init_irq		= init_snapgear_IRQ,
 };
