@@ -16,6 +16,12 @@
 #include <linux/timer.h>
 #include <linux/delay.h>
 #include <linux/sched.h>
+#include <linux/etherdevice.h>
+#include <linux/mtd/partitions.h>
+#include <linux/mtd/physmap.h>
+#include <linux/netdevice.h>
+#include <linux/pci.h>
+#include <linux/platform_device.h>
 #include <asm/machvec.h>
 #include <mach/secureedge5410.h>
 #include <asm/irq.h>
@@ -23,6 +29,108 @@
 #include <cpu/timer.h>
 
 unsigned short secureedge5410_ioport;
+
+/*
+ * 16 MB NOR flash. Only the image is writeable. The other partitions are
+ * read-only on purpose, a damaged boot partition can only be repaired
+ * with external hardware.
+ */
+static struct mtd_partition secureedge5410_partitions[] = {
+	{
+		.name		= "Boot data",
+		.offset		= 0x00000000,
+		.size		= 0x00020000,
+		.mask_flags	= MTD_WRITEABLE,
+	}, {
+		.name		= "Config",
+		.offset		= 0x00020000,
+		.size		= 0x00100000,
+		.mask_flags	= MTD_WRITEABLE,
+	}, {
+		.name		= "Image",
+		.offset		= 0x00120000,
+		.size		= 0x00ee0000,
+	}, {
+		.name		= "Flash",
+		.offset		= 0x00000000,
+		.size		= 0x01000000,
+		.mask_flags	= MTD_WRITEABLE,
+	},
+};
+
+static struct physmap_flash_data secureedge5410_flash_data = {
+	.width		= 1,
+	.parts		= secureedge5410_partitions,
+	.nr_parts	= ARRAY_SIZE(secureedge5410_partitions),
+};
+
+static struct resource secureedge5410_flash_resource =
+	DEFINE_RES_MEM(0x00000000, 0x01000000);
+
+static struct platform_device secureedge5410_flash_device = {
+	.name		= "physmap-flash",
+	.id		= -1,
+	.resource	= &secureedge5410_flash_resource,
+	.num_resources	= 1,
+	.dev		= {
+		.platform_data	= &secureedge5410_flash_data,
+	},
+};
+
+/*
+ * The EEPROMs of the network chips only contain a dummy MAC address, the
+ * real ones are stored in the boot flash: 4 * 6 bytes, 6 bytes padding
+ * and a magic. The network ports are PCI slot 13 to 15.
+ */
+#define SECUREEDGE_MAC_ADDR	0xa000c000
+#define SECUREEDGE_MAC_MAGIC	30
+#define SECUREEDGE_MAC_SLOT	13
+#define SECUREEDGE_MAC_NUM	3
+
+static u8 secureedge5410_macs[SECUREEDGE_MAC_NUM][ETH_ALEN];
+
+static int secureedge5410_netdev_event(struct notifier_block *nb,
+				       unsigned long event, void *ptr)
+{
+	struct net_device *dev = netdev_notifier_info_to_dev(ptr);
+	unsigned int port;
+
+	if (event != NETDEV_POST_INIT || !dev->dev.parent ||
+	    !dev_is_pci(dev->dev.parent))
+		return NOTIFY_DONE;
+
+	port = PCI_SLOT(to_pci_dev(dev->dev.parent)->devfn) - SECUREEDGE_MAC_SLOT;
+	if (port < SECUREEDGE_MAC_NUM &&
+	    is_valid_ether_addr(secureedge5410_macs[port]))
+		eth_hw_addr_set(dev, secureedge5410_macs[port]);
+
+	return NOTIFY_DONE;
+}
+
+static struct notifier_block secureedge5410_netdev_nb = {
+	.notifier_call	= secureedge5410_netdev_event,
+};
+
+static int __init secureedge5410_devices_setup(void)
+{
+	unsigned long p = SECUREEDGE_MAC_ADDR;
+	int i;
+
+	/* must be read before the flash driver starts to use the chip */
+	if (__raw_readb(p + SECUREEDGE_MAC_MAGIC) == 0xab &&
+	    __raw_readb(p + SECUREEDGE_MAC_MAGIC + 1) == 0xba) {
+		for (i = 0; i < sizeof(secureedge5410_macs); i++)
+			((u8 *)secureedge5410_macs)[i] = __raw_readb(p + i);
+		if (IS_ENABLED(CONFIG_NET))
+			register_netdevice_notifier(&secureedge5410_netdev_nb);
+	} else {
+		pr_warn("SnapGear: no MAC addresses found in flash\n");
+	}
+
+	return platform_device_register(&secureedge5410_flash_device);
+}
+/* after net_dev_init(), before the network and flash drivers */
+fs_initcall(secureedge5410_devices_setup);
 
 /*
  * EraseConfig handling functions
