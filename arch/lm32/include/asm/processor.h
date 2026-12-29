@@ -16,7 +16,6 @@
 
 struct thread_struct {
 	unsigned long ksp;		/* kernel stack pointer in __switch_to() */
-	unsigned long flat_persistent;	/* see asm/flat.h */
 };
 
 #define INIT_THREAD { }
