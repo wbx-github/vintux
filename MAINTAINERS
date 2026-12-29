@@ -10222,6 +10222,11 @@ L:	linux-input@vger.kernel.org
 S:	Maintained
 F:	drivers/hid/hid-ft260.c
 
+FUJITSU FR-V (FRV) PORT
+S:	Orphan
+F:	Documentation/arch/frv/
+F:	arch/frv/
+
 FUJITSU LAPTOP EXTRAS
 M:	Jonathan Woithe <jwoithe@just42.net>
 L:	platform-driver-x86@vger.kernel.org
