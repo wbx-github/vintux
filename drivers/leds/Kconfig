@@ -337,6 +337,13 @@ config LEDS_COBALT_RAQ
 	help
 	  This option enables support for the Cobalt Raq series LEDs.
 
+config LEDS_SECUREEDGE5410
+	bool "LED Support for SnapGear SH boards"
+	depends on LEDS_CLASS=y && SH_SECUREEDGE5410
+	help
+	  This option enables support for the front LEDs of the SnapGear
+	  boards with SuperH CPU, for example SME575 and SG575.
+
 config LEDS_SUN50I_A100
 	tristate "LED support for Allwinner A100 RGB LED controller"
 	depends on LEDS_CLASS_MULTICOLOR
