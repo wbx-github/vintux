@@ -1,0 +1,3 @@
+# SPDX-License-Identifier: GPL-2.0
+
+syscalltbl = $(srctree)/arch/avr32/kernel/syscalls/syscall.tbl

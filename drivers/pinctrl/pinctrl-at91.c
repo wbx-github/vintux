@@ -29,6 +29,14 @@
 #include "pinctrl-at91.h"
 #include "core.h"
 
+#ifdef CONFIG_AVR32
+/* the registers have the byte order of the CPU, which is big endian */
+#undef readl_relaxed
+#define readl_relaxed(addr)		__raw_readl(addr)
+#undef writel_relaxed
+#define writel_relaxed(value, addr)	__raw_writel((value), (addr))
+#endif
+
 #define MAX_GPIO_BANKS		5
 #define MAX_NB_GPIO_PER_BANK	32
 
@@ -412,7 +420,8 @@ static unsigned at91_mux_get_pullup(void __iomem *pio, unsigned pin)
 
 static void at91_mux_set_pullup(void __iomem *pio, unsigned mask, bool on)
 {
-	if (on)
+	/* the PIO of the AVR32 CPUs has no pull-downs */
+	if (on && !IS_ENABLED(CONFIG_AVR32))
 		writel_relaxed(mask, pio + PIO_PPDDR);
 
 	writel_relaxed(mask, pio + (on ? PIO_PUER : PIO_PUDR));

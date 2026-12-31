@@ -15,6 +15,7 @@ arch/alpha/kernel/head.o
 arch/arc/kernel/head.o
 arch/arm/kernel/head-nommu.o
 arch/arm/kernel/head.o
+arch/avr32/kernel/head.o
 arch/cris/arch-v10/kernel/head.o
 arch/cris/arch-v32/kernel/head.o
 arch/csky/kernel/head.o

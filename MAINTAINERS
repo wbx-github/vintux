@@ -4129,6 +4129,11 @@ S:	Maintained
 F:	Documentation/devicetree/bindings/iio/adc/avia-hx711.yaml
 F:	drivers/iio/adc/hx711.c
 
+AVR32 ARCHITECTURE
+S:	Orphan
+F:	arch/avr32/
+F:	include/dt-bindings/clock/at32ap7000.h
+
 AX.25 NETWORK LAYER
 L:	linux-hams@vger.kernel.org
 S:	Orphan

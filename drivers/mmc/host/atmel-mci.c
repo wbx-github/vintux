@@ -620,6 +620,7 @@ static void atmci_init_debugfs(struct atmel_mci_slot *slot)
 
 static const struct of_device_id atmci_dt_ids[] = {
 	{ .compatible = "atmel,hsmci" },
+	{ .compatible = "atmel,at32ap7000-mci" },
 	{ /* sentinel */ }
 };
 
@@ -2366,7 +2367,11 @@ static int atmci_configure_dma(struct atmel_mci *host)
 {
 	struct device *dev = host->dev;
 
-	host->dma.chan = dma_request_chan(dev, "rxtx");
+	/* Do not wait for a DMA controller that has no driver */
+	if (IS_ENABLED(CONFIG_AVR32) && !IS_ENABLED(CONFIG_DW_DMAC))
+		host->dma.chan = ERR_PTR(-ENODEV);
+	else
+		host->dma.chan = dma_request_chan(dev, "rxtx");
 	if (IS_ERR(host->dma.chan))
 		return PTR_ERR(host->dma.chan);
 
@@ -2438,6 +2443,10 @@ static void atmci_get_cap(struct atmel_mci *host)
 		dev_warn(dev, "Unmanaged mci version, set minimum capabilities\n");
 		break;
 	}
+
+	/* The PDC of the AT32AP7000 does not serve the MCI */
+	if (of_device_is_compatible(dev->of_node, "atmel,at32ap7000-mci"))
+		host->caps.has_pdc = false;
 }
 
 static int atmci_probe(struct platform_device *pdev)

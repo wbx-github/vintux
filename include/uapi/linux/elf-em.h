@@ -53,6 +53,7 @@
 #define EM_CSKY		252	/* C-SKY */
 #define EM_KVX		256	/* Kalray VLIW Architecture */
 #define EM_LOONGARCH	258	/* LoongArch */
+#define EM_AVR32	0x18ad	/* Atmel AVR32 */
 #define EM_FRV		0x5441	/* Fujitsu FR-V */
 
 /*

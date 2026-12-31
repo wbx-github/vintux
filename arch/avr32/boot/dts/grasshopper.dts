@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+/*
+ * In-Circuit Grasshopper with an ICnova AP7000 module
+ */
+/dts-v1/;
+#include "at32ap7000.dtsi"
+
+/ {
+	model = "In-Circuit Grasshopper";
+	compatible = "in-circuit,grasshopper", "atmel,at32ap7000";
+
+	aliases {
+		serial0 = &usart1;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	/* the boot loader tells the real size */
+	memory@10000000 {
+		device_type = "memory";
+		reg = <0x10000000 0x4000000>;
+	};
+};
+
+&osc0 {
+	clock-frequency = <20000000>;
+};
+
+&osc1 {
+	clock-frequency = <12000000>;
+};
+
+/* USB serial converter */
+&usart1 {
+	status = "okay";
+};
+
+/* the pins for card detection and write protection are not connected */
+&mci0 {
+	pinctrl-0 = <&pinctrl_mci0_clk>, <&pinctrl_mci0_slot_a>;
+	status = "okay";
+
+	slot@0 {
+		reg = <0>;
+		bus-width = <4>;
+	};
+};

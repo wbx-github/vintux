@@ -1041,8 +1041,15 @@ static int macb_mii_init(struct macb *bp)
 	bp->mii_bus->name = "MACB_mii_bus";
 	bp->mii_bus->read = &macb_mdio_read_c22;
 	bp->mii_bus->write = &macb_mdio_write_c22;
-	bp->mii_bus->read_c45 = &macb_mdio_read_c45;
-	bp->mii_bus->write_c45 = &macb_mdio_write_c45;
+	/*
+	 * The boards with an AT32AP7000 have only clause 22 PHYs. Probing all
+	 * addresses for clause 45 ones takes about 4000 jiffies per interface
+	 * without high resolution timers.
+	 */
+	if (!IS_ENABLED(CONFIG_AVR32)) {
+		bp->mii_bus->read_c45 = &macb_mdio_read_c45;
+		bp->mii_bus->write_c45 = &macb_mdio_write_c45;
+	}
 	snprintf(bp->mii_bus->id, MII_BUS_ID_SIZE, "%s-%x",
 		 bp->pdev->name, bp->pdev->id);
 	bp->mii_bus->priv = bp;

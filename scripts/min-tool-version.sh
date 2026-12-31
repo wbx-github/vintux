@@ -14,7 +14,12 @@ fi
 
 case "$1" in
 binutils)
-	echo 2.30.0
+	# there are no newer binutils for avr32
+	if [ "$SRCARCH" = avr32 ]; then
+		echo 2.20.1
+	else
+		echo 2.30.0
+	fi
 	;;
 gcc)
 	if [ "$ARCH" = parisc64 ]; then

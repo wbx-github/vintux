@@ -1,0 +1,421 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+/*
+ * Device tree of the Atmel AT32AP7000
+ */
+#include <dt-bindings/clock/at32ap7000.h>
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/mfd/at91-usart.h>
+#include <dt-bindings/pinctrl/at91.h>
+
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+	compatible = "atmel,at32ap7000";
+	interrupt-parent = <&intc>;
+
+	aliases {
+		gpio0 = &pioA;
+		gpio1 = &pioB;
+		gpio2 = &pioC;
+		gpio3 = &pioD;
+		gpio4 = &pioE;
+		ethernet0 = &macb0;
+		ethernet1 = &macb1;
+	};
+
+	chosen {
+	};
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu@0 {
+			device_type = "cpu";
+			compatible = "atmel,avr32-ap7";
+			reg = <0>;
+			clocks = <&pm AT32_CLK_CPU>;
+		};
+	};
+
+	/* the COUNT and COMPARE registers of the CPU */
+	timer {
+		compatible = "atmel,avr32-comparator";
+		interrupts = <0>;
+	};
+
+	osc32k: clock-osc32k {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <32768>;
+		clock-output-names = "osc32k";
+	};
+
+	osc0: clock-osc0 {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-output-names = "osc0";
+	};
+
+	osc1: clock-osc1 {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-output-names = "osc1";
+	};
+
+	/* the peripherals are in the segment P4, which is not translated */
+	soc {
+		compatible = "simple-bus";
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		dmac: dma-controller@ff200000 {
+			compatible = "atmel,at32ap7000-dma";
+			reg = <0xff200000 0x400>;
+			interrupts = <2>;
+			clocks = <&pm AT32_CLK_DMAC>;
+			clock-names = "hclk";
+			/* source and destination request, memory and peripheral master */
+			#dma-cells = <4>;
+			dma-channels = <3>;
+			dma-masters = <2>;
+			data-width = <4 4>;
+			block_size = <4095>;
+		};
+
+		spi0: spi@ffe00000 {
+			compatible = "atmel,at91rm9200-spi";
+			reg = <0xffe00000 0x400>;
+			interrupts = <3>;
+			clocks = <&pm AT32_CLK_SPI0>;
+			clock-names = "spi_clk";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			pinctrl-names = "default";
+			pinctrl-0 = <&pinctrl_spi0>;
+			status = "disabled";
+		};
+
+		spi1: spi@ffe00400 {
+			compatible = "atmel,at91rm9200-spi";
+			reg = <0xffe00400 0x400>;
+			interrupts = <4>;
+			clocks = <&pm AT32_CLK_SPI1>;
+			clock-names = "spi_clk";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			pinctrl-names = "default";
+			pinctrl-0 = <&pinctrl_spi1>;
+			status = "disabled";
+		};
+
+		usart0: serial@ffe00c00 {
+			compatible = "atmel,at91rm9200-usart";
+			reg = <0xffe00c00 0x400>;
+			atmel,usart-mode = <AT91_USART_MODE_SERIAL>;
+			interrupts = <6>;
+			clocks = <&pm AT32_CLK_USART0>;
+			clock-names = "usart";
+			atmel,use-dma-rx;
+			atmel,use-dma-tx;
+			pinctrl-names = "default";
+			pinctrl-0 = <&pinctrl_usart0>;
+			status = "disabled";
+		};
+
+		usart1: serial@ffe01000 {
+			compatible = "atmel,at91rm9200-usart";
+			reg = <0xffe01000 0x400>;
+			atmel,usart-mode = <AT91_USART_MODE_SERIAL>;
+			interrupts = <7>;
+			clocks = <&pm AT32_CLK_USART1>;
+			clock-names = "usart";
+			atmel,use-dma-rx;
+			atmel,use-dma-tx;
+			pinctrl-names = "default";
+			pinctrl-0 = <&pinctrl_usart1>;
+			status = "disabled";
+		};
+
+		usart2: serial@ffe01400 {
+			compatible = "atmel,at91rm9200-usart";
+			reg = <0xffe01400 0x400>;
+			atmel,usart-mode = <AT91_USART_MODE_SERIAL>;
+			interrupts = <8>;
+			clocks = <&pm AT32_CLK_USART2>;
+			clock-names = "usart";
+			atmel,use-dma-rx;
+			atmel,use-dma-tx;
+			pinctrl-names = "default";
+			pinctrl-0 = <&pinctrl_usart2>;
+			status = "disabled";
+		};
+
+		usart3: serial@ffe01800 {
+			compatible = "atmel,at91rm9200-usart";
+			reg = <0xffe01800 0x400>;
+			atmel,usart-mode = <AT91_USART_MODE_SERIAL>;
+			interrupts = <9>;
+			clocks = <&pm AT32_CLK_USART3>;
+			clock-names = "usart";
+			atmel,use-dma-rx;
+			atmel,use-dma-tx;
+			pinctrl-names = "default";
+			pinctrl-0 = <&pinctrl_usart3>;
+			status = "disabled";
+		};
+
+		pinctrl: pinctrl@ffe02800 {
+			compatible = "atmel,at91rm9200-pinctrl", "simple-mfd";
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges = <0xffe02800 0xffe02800 0x1400>;
+
+			atmel,mux-mask = <
+				/*    A         B     */
+				0xffffffff 0xffffffff	/* pioA */
+				0xffffffff 0xffffffff	/* pioB */
+				0xffffffff 0xffffffff	/* pioC */
+				0xffffffff 0xffffffff	/* pioD */
+				0xffffffff 0xffffffff	/* pioE */
+			>;
+
+			usart0 {
+				pinctrl_usart0: usart0-0 {
+					atmel,pins =
+						<AT91_PIOA 8 AT91_PERIPH_B AT91_PINCTRL_PULL_UP		/* RXD */
+						 AT91_PIOA 9 AT91_PERIPH_B AT91_PINCTRL_PULL_UP>;	/* TXD */
+				};
+			};
+
+			usart1 {
+				pinctrl_usart1: usart1-0 {
+					atmel,pins =
+						<AT91_PIOA 17 AT91_PERIPH_A AT91_PINCTRL_PULL_UP	/* RXD */
+						 AT91_PIOA 18 AT91_PERIPH_A AT91_PINCTRL_PULL_UP>;	/* TXD */
+				};
+			};
+
+			usart2 {
+				pinctrl_usart2: usart2-0 {
+					atmel,pins =
+						<AT91_PIOB 26 AT91_PERIPH_B AT91_PINCTRL_PULL_UP	/* RXD */
+						 AT91_PIOB 27 AT91_PERIPH_B AT91_PINCTRL_PULL_UP>;	/* TXD */
+				};
+			};
+
+			usart3 {
+				pinctrl_usart3: usart3-0 {
+					atmel,pins =
+						<AT91_PIOB 18 AT91_PERIPH_B AT91_PINCTRL_PULL_UP	/* RXD */
+						 AT91_PIOB 17 AT91_PERIPH_B AT91_PINCTRL_PULL_UP>;	/* TXD */
+				};
+			};
+
+			spi0 {
+				/* pullup MISO so a level is always defined */
+				pinctrl_spi0: spi0-0 {
+					atmel,pins =
+						<AT91_PIOA 0 AT91_PERIPH_A AT91_PINCTRL_PULL_UP		/* MISO */
+						 AT91_PIOA 1 AT91_PERIPH_A AT91_PINCTRL_NONE		/* MOSI */
+						 AT91_PIOA 2 AT91_PERIPH_A AT91_PINCTRL_NONE>;		/* SCK */
+				};
+			};
+
+			spi1 {
+				pinctrl_spi1: spi1-0 {
+					atmel,pins =
+						<AT91_PIOB 0 AT91_PERIPH_B AT91_PINCTRL_PULL_UP		/* MISO */
+						 AT91_PIOB 1 AT91_PERIPH_B AT91_PINCTRL_NONE		/* MOSI */
+						 AT91_PIOB 5 AT91_PERIPH_B AT91_PINCTRL_NONE>;		/* SCK */
+				};
+			};
+
+			mci0 {
+				pinctrl_mci0_clk: mci0-clk-0 {
+					atmel,pins =
+						<AT91_PIOA 10 AT91_PERIPH_A AT91_PINCTRL_NONE>;		/* CLK */
+				};
+
+				pinctrl_mci0_slot_a: mci0-slot-a-0 {
+					atmel,pins =
+						<AT91_PIOA 11 AT91_PERIPH_A AT91_PINCTRL_NONE		/* CMD */
+						 AT91_PIOA 12 AT91_PERIPH_A AT91_PINCTRL_NONE		/* DATA0 */
+						 AT91_PIOA 13 AT91_PERIPH_A AT91_PINCTRL_NONE		/* DATA1 */
+						 AT91_PIOA 14 AT91_PERIPH_A AT91_PINCTRL_NONE		/* DATA2 */
+						 AT91_PIOA 15 AT91_PERIPH_A AT91_PINCTRL_NONE>;		/* DATA3 */
+				};
+			};
+
+			macb0 {
+				pinctrl_macb0_rmii: macb0-0 {
+					atmel,pins =
+						<AT91_PIOC 3 AT91_PERIPH_A AT91_PINCTRL_NONE		/* TXD0 */
+						 AT91_PIOC 4 AT91_PERIPH_A AT91_PINCTRL_NONE		/* TXD1 */
+						 AT91_PIOC 7 AT91_PERIPH_A AT91_PINCTRL_NONE		/* TXEN */
+						 AT91_PIOC 8 AT91_PERIPH_A AT91_PINCTRL_NONE		/* TXCK */
+						 AT91_PIOC 9 AT91_PERIPH_A AT91_PINCTRL_NONE		/* RXD0 */
+						 AT91_PIOC 10 AT91_PERIPH_A AT91_PINCTRL_NONE		/* RXD1 */
+						 AT91_PIOC 13 AT91_PERIPH_A AT91_PINCTRL_NONE		/* RXER */
+						 AT91_PIOC 15 AT91_PERIPH_A AT91_PINCTRL_NONE		/* RXDV */
+						 AT91_PIOC 16 AT91_PERIPH_A AT91_PINCTRL_NONE		/* MDC */
+						 AT91_PIOC 17 AT91_PERIPH_A AT91_PINCTRL_NONE>;		/* MDIO */
+				};
+
+				/* the additional ones for MII */
+				pinctrl_macb0_mii: macb0-1 {
+					atmel,pins =
+						<AT91_PIOC 0 AT91_PERIPH_A AT91_PINCTRL_NONE		/* COL */
+						 AT91_PIOC 1 AT91_PERIPH_A AT91_PINCTRL_NONE		/* CRS */
+						 AT91_PIOC 2 AT91_PERIPH_A AT91_PINCTRL_NONE		/* TXER */
+						 AT91_PIOC 5 AT91_PERIPH_A AT91_PINCTRL_NONE		/* TXD2 */
+						 AT91_PIOC 6 AT91_PERIPH_A AT91_PINCTRL_NONE		/* TXD3 */
+						 AT91_PIOC 11 AT91_PERIPH_A AT91_PINCTRL_NONE		/* RXD2 */
+						 AT91_PIOC 12 AT91_PERIPH_A AT91_PINCTRL_NONE		/* RXD3 */
+						 AT91_PIOC 14 AT91_PERIPH_A AT91_PINCTRL_NONE		/* RXCK */
+						 AT91_PIOC 18 AT91_PERIPH_A AT91_PINCTRL_NONE>;		/* SPD */
+				};
+			};
+
+			macb1 {
+				pinctrl_macb1_rmii: macb1-0 {
+					atmel,pins =
+						<AT91_PIOD 13 AT91_PERIPH_B AT91_PINCTRL_NONE		/* TXD0 */
+						 AT91_PIOD 14 AT91_PERIPH_B AT91_PINCTRL_NONE		/* TXD1 */
+						 AT91_PIOD 11 AT91_PERIPH_B AT91_PINCTRL_NONE		/* TXEN */
+						 AT91_PIOD 12 AT91_PERIPH_B AT91_PINCTRL_NONE		/* TXCK */
+						 AT91_PIOD 10 AT91_PERIPH_B AT91_PINCTRL_NONE		/* RXD0 */
+						 AT91_PIOD 6 AT91_PERIPH_B AT91_PINCTRL_NONE		/* RXD1 */
+						 AT91_PIOD 5 AT91_PERIPH_B AT91_PINCTRL_NONE		/* RXER */
+						 AT91_PIOD 4 AT91_PERIPH_B AT91_PINCTRL_NONE		/* RXDV */
+						 AT91_PIOD 3 AT91_PERIPH_B AT91_PINCTRL_NONE		/* MDC */
+						 AT91_PIOD 2 AT91_PERIPH_B AT91_PINCTRL_NONE>;		/* MDIO */
+				};
+
+				/* the additional ones for MII */
+				pinctrl_macb1_mii: macb1-1 {
+					atmel,pins =
+						<AT91_PIOC 19 AT91_PERIPH_B AT91_PINCTRL_NONE		/* COL */
+						 AT91_PIOC 23 AT91_PERIPH_B AT91_PINCTRL_NONE		/* CRS */
+						 AT91_PIOC 26 AT91_PERIPH_B AT91_PINCTRL_NONE		/* TXER */
+						 AT91_PIOC 27 AT91_PERIPH_B AT91_PINCTRL_NONE		/* TXD2 */
+						 AT91_PIOC 28 AT91_PERIPH_B AT91_PINCTRL_NONE		/* TXD3 */
+						 AT91_PIOC 29 AT91_PERIPH_B AT91_PINCTRL_NONE		/* RXD2 */
+						 AT91_PIOC 30 AT91_PERIPH_B AT91_PINCTRL_NONE		/* RXD3 */
+						 AT91_PIOC 24 AT91_PERIPH_B AT91_PINCTRL_NONE		/* RXCK */
+						 AT91_PIOD 15 AT91_PERIPH_B AT91_PINCTRL_NONE>;		/* SPD */
+				};
+			};
+
+			pioA: gpio@ffe02800 {
+				compatible = "atmel,at91rm9200-gpio";
+				reg = <0xffe02800 0x400>;
+				interrupts = <13>;
+				gpio-controller;
+				#gpio-cells = <2>;
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				clocks = <&pm AT32_CLK_PIOA>;
+			};
+
+			pioB: gpio@ffe02c00 {
+				compatible = "atmel,at91rm9200-gpio";
+				reg = <0xffe02c00 0x400>;
+				interrupts = <14>;
+				gpio-controller;
+				#gpio-cells = <2>;
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				clocks = <&pm AT32_CLK_PIOB>;
+			};
+
+			pioC: gpio@ffe03000 {
+				compatible = "atmel,at91rm9200-gpio";
+				reg = <0xffe03000 0x400>;
+				interrupts = <15>;
+				gpio-controller;
+				#gpio-cells = <2>;
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				clocks = <&pm AT32_CLK_PIOC>;
+			};
+
+			pioD: gpio@ffe03400 {
+				compatible = "atmel,at91rm9200-gpio";
+				reg = <0xffe03400 0x400>;
+				interrupts = <16>;
+				gpio-controller;
+				#gpio-cells = <2>;
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				clocks = <&pm AT32_CLK_PIOD>;
+			};
+
+			pioE: gpio@ffe03800 {
+				compatible = "atmel,at91rm9200-gpio";
+				reg = <0xffe03800 0x400>;
+				interrupts = <17>;
+				gpio-controller;
+				#gpio-cells = <2>;
+				interrupt-controller;
+				#interrupt-cells = <2>;
+				clocks = <&pm AT32_CLK_PIOE>;
+			};
+		};
+
+		/* the power manager, only the clocks */
+		pm: clock-controller@fff00000 {
+			compatible = "atmel,at32ap7000-pm";
+			reg = <0xfff00000 0x80>;
+			#clock-cells = <1>;
+			clocks = <&osc32k>, <&osc0>, <&osc1>;
+		};
+
+		intc: interrupt-controller@fff00400 {
+			compatible = "atmel,at32ap-intc";
+			reg = <0xfff00400 0x400>;
+			interrupt-controller;
+			#interrupt-cells = <1>;
+		};
+
+		macb0: ethernet@fff01800 {
+			compatible = "cdns,macb";
+			reg = <0xfff01800 0x400>;
+			interrupts = <25>;
+			clocks = <&pm AT32_CLK_MACB0_HCLK>,
+				 <&pm AT32_CLK_MACB0_PCLK>;
+			clock-names = "hclk", "pclk";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		macb1: ethernet@fff01c00 {
+			compatible = "cdns,macb";
+			reg = <0xfff01c00 0x400>;
+			interrupts = <26>;
+			clocks = <&pm AT32_CLK_MACB1_HCLK>,
+				 <&pm AT32_CLK_MACB1_PCLK>;
+			clock-names = "hclk", "pclk";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+
+		mci0: mmc@fff02400 {
+			compatible = "atmel,at32ap7000-mci";
+			reg = <0xfff02400 0x400>;
+			interrupts = <28>;
+			clocks = <&pm AT32_CLK_MCI>;
+			clock-names = "mci_clk";
+			dmas = <&dmac 0 1 1 0>;
+			dma-names = "rxtx";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			pinctrl-names = "default";
+			pinctrl-0 = <&pinctrl_mci0_clk>;
+			status = "disabled";
+		};
+	};
+};

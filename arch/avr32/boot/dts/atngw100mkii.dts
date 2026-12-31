@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+/*
+ * Atmel ATNGW100 mkII network gateway kit. It has more memory and a NAND
+ * flash, which is not supported.
+ */
+/dts-v1/;
+#include "atngw100-common.dtsi"
+
+/ {
+	model = "Atmel ATNGW100 mkII";
+	compatible = "atmel,atngw100mkii", "atmel,at32ap7000";
+
+	/* the boot loader tells the real size */
+	memory@10000000 {
+		device_type = "memory";
+		reg = <0x10000000 0x8000000>;
+	};
+};
+
+&macb1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_macb1_rmii>, <&pinctrl_macb1_mii>;
+	phy-mode = "mii";
+	status = "okay";
+};
+
+&sdcard {
+	wp-gpios = <&pioE 22 GPIO_ACTIVE_HIGH>;
+};

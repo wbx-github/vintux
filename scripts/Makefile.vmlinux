@@ -100,7 +100,12 @@ vmlinux: vmlinux.unstripped FORCE
 # ---------------------------------------------------------------------------
 
 quiet_cmd_modules_builtin_modinfo = GEN     $@
+ifdef CONFIG_AVR32
+# binutils 2.20 does not have --dump-section
+      cmd_modules_builtin_modinfo = $(OBJCOPY) -O binary -j .modinfo --set-section-flags .modinfo=alloc,load,contents,readonly $< $@
+else
       cmd_modules_builtin_modinfo = $(OBJCOPY) -O binary -j .modinfo --dump-section .modinfo=$@ $< /dev/null
+endif
 
 targets += modules.builtin.modinfo
 modules.builtin.modinfo: vmlinux.unstripped FORCE

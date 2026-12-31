@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: GPL-2.0-only OR BSD-2-Clause
+/*
+ * What both versions of the Atmel ATNGW100 network gateway kit have
+ */
+#include "at32ap7000.dtsi"
+
+/ {
+	aliases {
+		serial0 = &usart1;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	/* the wait states have been set up by the boot loader */
+	flash@0 {
+		compatible = "cfi-flash";
+		reg = <0x00000000 0x800000>;
+		bank-width = <2>;
+		big-endian;
+
+		partitions {
+			compatible = "fixed-partitions";
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			partition@0 {
+				label = "u-boot";
+				reg = <0x0 0x20000>;
+				read-only;
+			};
+
+			partition@20000 {
+				label = "root";
+				reg = <0x20000 0x7d0000>;
+			};
+
+			partition@7f0000 {
+				label = "env";
+				reg = <0x7f0000 0x10000>;
+				read-only;
+			};
+		};
+	};
+
+	leds {
+		compatible = "gpio-leds";
+
+		led-sys {
+			label = "sys";
+			gpios = <&pioA 16 GPIO_ACTIVE_LOW>;
+			linux,default-trigger = "heartbeat";
+		};
+
+		led-a {
+			label = "a";
+			gpios = <&pioA 19 GPIO_ACTIVE_LOW>;
+		};
+
+		led-b {
+			label = "b";
+			gpios = <&pioE 19 GPIO_ACTIVE_LOW>;
+		};
+	};
+
+	i2c {
+		compatible = "i2c-gpio";
+		sda-gpios = <&pioA 6 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		scl-gpios = <&pioA 7 (GPIO_ACTIVE_HIGH | GPIO_OPEN_DRAIN)>;
+		i2c-gpio,delay-us = <2>;	/* close to 100 kHz */
+		#address-cells = <1>;
+		#size-cells = <0>;
+	};
+};
+
+&osc0 {
+	clock-frequency = <20000000>;
+};
+
+&osc1 {
+	clock-frequency = <12000000>;
+};
+
+/* DB9 */
+&usart1 {
+	status = "okay";
+};
+
+&macb0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&pinctrl_macb0_rmii>, <&pinctrl_macb0_mii>;
+	phy-mode = "mii";
+	status = "okay";
+};
+
+&mci0 {
+	pinctrl-0 = <&pinctrl_mci0_clk>, <&pinctrl_mci0_slot_a>;
+	status = "okay";
+
+	sdcard: slot@0 {
+		reg = <0>;
+		bus-width = <4>;
+		cd-gpios = <&pioC 25 GPIO_ACTIVE_LOW>;
+	};
+};
+
+&spi0 {
+	cs-gpios = <&pioA 3 GPIO_ACTIVE_LOW>;
+	status = "okay";
+
+	flash@0 {
+		compatible = "atmel,at45", "atmel,dataflash";
+		reg = <0>;
+		spi-max-frequency = <8000000>;
+	};
+};
