@@ -29,5 +29,6 @@ config SGI_IOC3_ETH
 config SGI_O2MACE_ETH
 	tristate "SGI O2 MACE Fast Ethernet support"
 	depends on SGI_IP32=y
+	select CRC32
 
 endif # NET_VENDOR_SGI
