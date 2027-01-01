@@ -657,6 +657,19 @@ static unsigned long shm_get_unmapped_area(struct file *file,
 						pgoff, flags);
 }
 
+#ifndef CONFIG_MMU
+/*
+ * Without an MMU only memory backed files can be mapped MAP_SHARED, and they
+ * have to say so.  The segment is a ramfs file, so pass on its answer.
+ */
+static unsigned shm_mmap_capabilities(struct file *file)
+{
+	struct shm_file_data *sfd = shm_file_data(file);
+
+	return sfd->file->f_op->mmap_capabilities(sfd->file);
+}
+#endif
+
 static const struct file_operations shm_file_operations = {
 	.mmap		= shm_mmap,
 	.fsync		= shm_fsync,
@@ -664,6 +677,9 @@ static const struct file_operations shm_file_operations = {
 	.get_unmapped_area	= shm_get_unmapped_area,
 	.llseek		= noop_llseek,
 	.fallocate	= shm_fallocate,
+#ifndef CONFIG_MMU
+	.mmap_capabilities	= shm_mmap_capabilities,
+#endif
 };
 
 /*
