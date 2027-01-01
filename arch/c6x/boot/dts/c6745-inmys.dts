@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * InMys C6745 module, 32 MB SDRAM
+ *
+ * U-Boot has already set up the PLL, the pin multiplexing and the power
+ * domains of UART2 and the EMAC.
+ */
+
+/dts-v1/;
+
+/include/ "tms320c6745.dtsi"
+
+/ {
+	model = "InMys C6745 SOM";
+	compatible = "inmys,c6745-som", "ti,tms320c6745";
+
+	chosen {
+		bootargs = "console=ttyS2,115200n8";
+		stdout-path = "serial2:115200n8";
+	};
+
+	memory@c0000000 {
+		device_type = "memory";
+		reg = <0xc0000000 0x02000000>;
+	};
+
+	soc {
+		clock-controller@1c11000 {
+			clock-frequency = <24000000>;
+		};
+	};
+};
+
+&serial2 {
+	status = "okay";
+};
+
+&mdio {
+	bus_freq = <2200000>;
+	status = "okay";
+
+	/*
+	 * KSZ8031. It answers to the broadcast address 0, too, but only until
+	 * the driver disables that.
+	 */
+	phy1: ethernet-phy@1 {
+		reg = <1>;
+	};
+};
+
+&eth0 {
+	ti,davinci-rmii-en = /bits/ 8 <1>;
+	phy-handle = <&phy1>;
+	status = "okay";
+};

@@ -1,0 +1,102 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * TI TMS320C6745, the DSP only version of the DA830/OMAP-L137.
+ *
+ * Interrupts of the megamodule PIC are the DSP event numbers.
+ */
+
+/ {
+	#address-cells = <1>;
+	#size-cells = <1>;
+
+	aliases {
+		serial2 = &serial2;
+		ethernet0 = &eth0;
+	};
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu@0 {
+			device_type = "cpu";
+			model = "ti,c674x";
+			reg = <0>;
+		};
+	};
+
+	soc {
+		compatible = "simple-bus";
+		model = "tms320c6745";
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		core_pic: interrupt-controller {
+			compatible = "ti,c64x+core-pic";
+			interrupt-controller;
+			#interrupt-cells = <1>;
+		};
+
+		megamod_pic: interrupt-controller@1800000 {
+			compatible = "ti,c64x+megamod-pic";
+			interrupt-controller;
+			#interrupt-cells = <1>;
+			reg = <0x01800000 0x1000>;
+			interrupt-parent = <&core_pic>;
+			interrupts = <12 13 14 15>;
+		};
+
+		cache-controller@1840000 {
+			compatible = "ti,c64x+cache";
+			reg = <0x01840000 0x8400>;
+		};
+
+		clock-controller@1c11000 {
+			compatible = "ti,c6745-pll", "ti,c64x+pll";
+			reg = <0x01c11000 0x1000>;
+		};
+
+		timer0: timer@1c20000 {
+			compatible = "ti,c64x+timer64";
+			reg = <0x01c20000 0x1000>;
+			interrupt-parent = <&megamod_pic>;
+			interrupts = <4>;
+		};
+
+		watchdog@1c21000 {
+			compatible = "ti,davinci-wdt";
+			reg = <0x01c21000 0x1000>;
+		};
+
+		serial2: serial@1d0d000 {
+			compatible = "ti,da830-uart", "ns16550a";
+			reg = <0x01d0d000 0x100>;
+			reg-io-width = <4>;
+			reg-shift = <2>;
+			interrupt-parent = <&megamod_pic>;
+			interrupts = <69>;
+			status = "disabled";
+		};
+
+		eth0: ethernet@1e20000 {
+			compatible = "ti,davinci-dm6467-emac";
+			reg = <0x01e20000 0x4000>;
+			ti,davinci-ctrl-reg-offset = <0x3000>;
+			ti,davinci-ctrl-mod-reg-offset = <0x2000>;
+			ti,davinci-ctrl-ram-offset = <0>;
+			ti,davinci-ctrl-ram-size = <0x2000>;
+			interrupt-parent = <&megamod_pic>;
+			interrupts = <26>, <27>, <28>, <29>;
+			status = "disabled";
+		};
+
+		mdio: mdio@1e24000 {
+			compatible = "ti,davinci_mdio";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			reg = <0x01e24000 0x1000>;
+			status = "disabled";
+		};
+	};
+};

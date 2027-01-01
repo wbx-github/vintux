@@ -291,7 +291,8 @@ static int of_platform_serial_probe(struct platform_device *ofdev)
 	if (info->clk) {
 		info->clk_notifier.notifier_call = of_platform_serial_clk_notifier_cb;
 		ret = clk_notifier_register(info->clk, &info->clk_notifier);
-		if (ret) {
+		/* without COMMON_CLK there are no notifiers, the rate is fixed */
+		if (ret && ret != -ENOTSUPP) {
 			dev_err_probe(port8250.port.dev, ret, "Failed to set the clock notifier\n");
 			goto err_unregister;
 		}
