@@ -1055,8 +1055,8 @@ config STACK_MAX_DEFAULT_SIZE_MB
 	depends on STACK_GROWSUP && (!64BIT || COMPAT)
 	help
 	  This is the maximum stack size in Megabytes in the VM layout of 32-bit
-	  user processes when the stack grows upwards (currently only on parisc
-	  arch) when the RLIMIT_STACK hard limit is unlimited.
+	  user processes when the stack grows upwards (currently only on the
+	  parisc and metag architectures) when the RLIMIT_STACK hard limit is unlimited.
 
 	  A sane initial value is 100 MB.
 

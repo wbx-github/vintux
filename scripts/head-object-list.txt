@@ -26,6 +26,7 @@ arch/m68k/68000/head.o
 arch/m68k/coldfire/head.o
 arch/m68k/kernel/head.o
 arch/m68k/kernel/sun3-head.o
+arch/metag/kernel/head.o
 arch/microblaze/kernel/head.o
 arch/nds32/kernel/head.o
 arch/nios2/kernel/head.o

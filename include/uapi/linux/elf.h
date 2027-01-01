@@ -529,6 +529,12 @@ typedef struct elf64_shdr {
 #define NT_ARM_POE	0x40f		/* ARM POE registers */
 #define NN_ARM_GCS	"LINUX"
 #define NT_ARM_GCS	0x410		/* ARM GCS state */
+#define NN_METAG_CBUF	"LINUX"
+#define NT_METAG_CBUF	0x500		/* Metag catch buffer registers */
+#define NN_METAG_RPIPE	"LINUX"
+#define NT_METAG_RPIPE	0x501		/* Metag read pipeline state */
+#define NN_METAG_TLS	"LINUX"
+#define NT_METAG_TLS	0x502		/* Metag TLS pointer */
 #define NN_ARC_V2	"LINUX"
 #define NT_ARC_V2	0x600		/* ARCv2 accumulator/extra registers */
 #define NN_VMCOREDD	"LINUX"

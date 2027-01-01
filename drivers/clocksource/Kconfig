@@ -593,6 +593,11 @@ config CLKSRC_VERSATILE
 	  counter available in the "System Registers" block of
 	  ARM Versatile and Versatile Express reference platforms.
 
+config CLKSRC_METAG_GENERIC
+	def_bool y if METAG
+	help
+	  This option enables support for the Meta per-thread timers.
+
 config CLKSRC_MIPS_GIC
 	bool
 	depends on MIPS_GIC

@@ -305,6 +305,11 @@
 244	nds32	cacheflush			sys_cacheflush
 245	nds32	fp_udfiex_crtl			sys_fp_udfiex_crtl
 
+245	metag	metag_setglobalbit		sys_metag_setglobalbit
+246	metag	metag_set_fpu_flags		sys_metag_set_fpu_flags
+247	metag	metag_set_tls			sys_metag_set_tls
+248	metag	metag_get_tls			sys_metag_get_tls
+
 244	or1k	or1k_atomic			sys_or1k_atomic
 
 258	riscv	riscv_hwprobe			sys_riscv_hwprobe

@@ -712,15 +712,20 @@ static const char *sym_name(struct elf_info *elf, Elf_Sym *sym)
 #define EM_BLACKFIN		106
 #endif
 
+#ifndef EM_METAG
+#define EM_METAG		174
+#endif
+
 /*
- * Like sym_name(), but returns the name as used in C.  Blackfin toolchains
- * put an underscore in front of it.
+ * Like sym_name(), but returns the name as used in C.  Blackfin and Meta
+ * toolchains put an underscore in front of it.
  */
 static const char *c_sym_name(struct elf_info *elf, Elf_Sym *sym)
 {
 	const char *name = sym_name(elf, sym);
 
-	if (elf->hdr->e_machine == EM_BLACKFIN && name[0] == '_')
+	if ((elf->hdr->e_machine == EM_BLACKFIN ||
+	     elf->hdr->e_machine == EM_METAG) && name[0] == '_')
 		name++;
 
 	return name;

@@ -41,6 +41,7 @@
 #define EM_ALTERA_NIOS2	113	/* Altera Nios II soft-core processor */
 #define EM_TI_C6000	140	/* TI C6X DSPs */
 #define EM_HEXAGON	164	/* QUALCOMM Hexagon */
+#define EM_METAG	174	/* Imagination Technologies Meta */
 #define EM_NDS32	167	/* Andes Technology compact code size
 				   embedded RISC processor family */
 #define EM_AARCH64	183	/* ARM 64 bit */
