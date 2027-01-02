@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: GPL-2.0
+config V850
+	def_bool y
+	select ARCH_32BIT_OFF_T
+	select ARCH_HAS_BINFMT_FLAT
+	select ARCH_NO_PREEMPT
+	select ARCH_WANT_IPC_PARSE_VERSION
+	select BINFMT_FLAT_OLD_ALWAYS_RAM
+	select CPU_NO_EFFICIENT_FFS
+	select GENERIC_ATOMIC64
+	select GENERIC_CPU_DEVICES
+	select GENERIC_IRQ_SHOW
+	select GENERIC_LIB_ASHLDI3
+	select GENERIC_LIB_ASHRDI3
+	select GENERIC_LIB_CMPDI2
+	select GENERIC_LIB_LSHRDI3
+	select GENERIC_LIB_MULDI3
+	select GENERIC_LIB_UCMPDI2
+	select GENERIC_SCHED_CLOCK
+	select HAVE_ARCH_TRACEHOOK
+	select HAVE_PAGE_SIZE_4KB
+	select MODULES_USE_ELF_RELA
+	select OLD_SIGACTION
+	select OLD_SIGSUSPEND
+	select THREAD_INFO_IN_TASK
+	select UACCESS_MEMCPY
+
+config CPU_LITTLE_ENDIAN
+	def_bool y
+
+config MMU
+	def_bool n
+
+config PGTABLE_LEVELS
+	int
+	default 1
+
+config GENERIC_HWEIGHT
+	def_bool y
+
+config GENERIC_CALIBRATE_DELAY
+	def_bool y
+
+config GENERIC_CSUM
+	def_bool y
+
+config NO_IOPORT_MAP
+	def_bool y
+
+config NR_CPUS
+	int
+	default 1
+
+menu "Processor type and features"
+
+choice
+	prompt "Platform"
+	default V850E_SIM
+
+config V850E_SIM
+	bool "GDB V850E simulator"
+	select V850E
+	help
+	  The platform of the GDB V850E simulator, which is also emulated by
+	  qemu-system-v850 -M v850-sim. Console, clock and power off are
+	  calls to the simulator.
+
+endchoice
+
+config V850E
+	bool
+
+# The simulator raises its only interrupt with this rate, and there is no way
+# to change that.
+config HZ
+	int
+	default 24 if V850E_SIM
+	default 100
+
+config CMDLINE
+	string "Built-in kernel command line"
+	default ""
+	help
+	  There is no boot loader that could pass a command line to the
+	  kernel, this one is always used.
+
+endmenu

@@ -83,6 +83,14 @@ static inline int flat_get_addr_from_rp_persistent(u32 __user *rp, u32 relval,
  */
 #define FLAT_STACK_ALIGN	max_t(unsigned long, sizeof(void *), ARCH_SLAB_MINALIGN)
 
+/*
+ * Some architectures have base pointers that can be this much behind the end of
+ * the program.
+ */
+#ifndef FLAT_RELOC_SLOP
+#define FLAT_RELOC_SLOP		0
+#endif
+
 #define RELOC_FAILED 0xff00ff01		/* Relocation incorrect somewhere */
 #define UNLOADED_LIB 0x7ff000ff		/* Placeholder for unused library */
 
@@ -332,7 +340,7 @@ calc_reloc(unsigned long r, struct lib_info *p)
 	start_code = p->lib_list[0].start_code;
 	text_len = p->lib_list[0].text_len;
 
-	if (r > start_brk - start_data + text_len) {
+	if (r > start_brk - start_data + text_len + FLAT_RELOC_SLOP) {
 		pr_err("reloc outside program 0x%lx (0 - 0x%lx/0x%lx)",
 		       r, start_brk-start_data+text_len, text_len);
 		goto failed;
